@@ -1,0 +1,210 @@
+openapi: 3.1.0
+info:
+  title: FLUTTER ARENA API
+  version: 1.0.0
+  description: Production REST API contract for Flutter Arena (1M-user scale).
+servers:
+  - url: http://localhost:4000/api
+    description: Local Docker / Dev API
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Role:
+      type: string
+      enum: [STUDENT, ADMIN]
+    Difficulty:
+      type: string
+      enum: [easy, medium, hard]
+    QuestionType:
+      type: string
+      enum:
+        - mcq
+        - predict_output
+        - find_error
+        - fill_code
+        - debugging
+        - code_writing
+        - ui_challenge
+        - practical_task
+        - conceptual
+    UserProfile:
+      type: object
+      required: [id, email, name, handle, role, level, xp, xpToNextLevel, rankTitle, streakDays]
+      properties:
+        id: { type: string }
+        email: { type: string, format: email }
+        name: { type: string }
+        handle: { type: string }
+        avatarInitials: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+        level: { type: integer }
+        xp: { type: integer }
+        xpToNextLevel: { type: integer }
+        rankTitle: { type: string }
+        streakDays: { type: integer }
+        masteryPercent: { type: integer }
+        locale: { type: string }
+        onboardingCompleted: { type: boolean }
+    AuthResponse:
+      type: object
+      required: [accessToken, refreshToken, user]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        user: { $ref: "#/components/schemas/UserProfile" }
+    SubmitAnswerRequest:
+      type: object
+      required: [questionId, topicId, submittedAnswer]
+      properties:
+        idempotencyKey: { type: string }
+        questionId: { type: string }
+        topicId: { type: string }
+        submittedAnswer: { type: string }
+        selectedIndex: { type: integer }
+        selectedLine: { type: integer }
+        blankAnswers:
+          type: object
+          additionalProperties: { type: string }
+        responseTimeMs: { type: integer }
+        usedHint: { type: boolean }
+    SubmitAnswerResponse:
+      type: object
+      required: [isCorrect, xpEarned, correctAnswerDisplay, explanation, updatedUser]
+      properties:
+        isCorrect: { type: boolean }
+        xpEarned: { type: integer }
+        correctAnswerDisplay: { type: string }
+        explanation: { type: string }
+        updatedUser: { $ref: "#/components/schemas/UserProfile" }
+    CodeSubmitRequest:
+      type: object
+      required: [challengeId, code]
+      properties:
+        challengeId: { type: string }
+        code: { type: string }
+    CodeSubmissionStatus:
+      type: object
+      required: [id, status, passed, results, consoleLog]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [queued, running, completed, failed] }
+        passed: { type: boolean }
+        consoleLog: { type: string }
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              testCaseId: { type: string }
+              name: { type: string }
+              passed: { type: boolean }
+              actualOutput: { type: string }
+              expectedOutput: { type: string }
+paths:
+  /health:
+    get:
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Service alive
+  /ready:
+    get:
+      summary: Readiness probe (Postgres + Redis)
+      responses:
+        "200":
+          description: Ready to serve traffic
+  /auth/signup:
+    post:
+      summary: Register a new student
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+  /auth/login:
+    post:
+      summary: Sign in with email and password
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token (with reuse detection)
+      responses:
+        "200":
+          description: Rotated tokens
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+  /auth/logout-all:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Revoke all active device sessions
+      responses:
+        "200":
+          description: All sessions revoked
+  /roadmap:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Get 15-level roadmap with computed locked/unlocked/mastered states
+      responses:
+        "200":
+          description: Roadmap levels
+  /practice/submit:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Validate answer server-side and update mastery/XP/streaks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubmitAnswerRequest" }
+      responses:
+        "201":
+          description: Evaluated attempt
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubmitAnswerResponse" }
+  /boss/{battleId}:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Start or resume an active boss battle
+      parameters:
+        - in: path
+          name: battleId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Active boss battle payload
+  /playground/submit:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Queue Dart code for isolated execution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CodeSubmitRequest" }
+      responses:
+        "201":
+          description: Queued submission ID
+  /leaderboard:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Fetch leaderboard from Redis sorted sets
+      parameters:
+        - in: query
+          name: scope
+          schema: { type: string, enum: [global, weekly, friends, topic] }
+      responses:
+        "200":
+          description: Ranked entries

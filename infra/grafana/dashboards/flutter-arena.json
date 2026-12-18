@@ -1,0 +1,32 @@
+{
+  "title": "FLUTTER ARENA — Production Overview",
+  "uid": "flutter-arena-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "API HTTP Request Rate (req/s)",
+      "targets": [{ "expr": "sum(rate(http_requests_total[1m]))" }],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "API p95 Latency (ms)",
+      "targets": [{ "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_ms_bucket[5m])) by (le))" }],
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Practice Attempts & Code Runner Queue Depth",
+      "targets": [
+        { "expr": "sum(rate(practice_attempts_total[1m]))" },
+        { "expr": "code_runner_queue_depth" }
+      ],
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 }
+    }
+  ]
+}

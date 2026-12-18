@@ -1,0 +1,26 @@
+replicaCount: 4
+image:
+  repository: ghcr.io/flutter-arena/api
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 4000
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    cpu: 2000m
+    memory: 1536Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 4
+  maxReplicas: 40
+  targetCPUUtilizationPercentage: 65
+
+pdb:
+  minAvailable: 2

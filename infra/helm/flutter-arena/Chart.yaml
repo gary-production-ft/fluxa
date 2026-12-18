@@ -1,0 +1,6 @@
+apiVersion: v2
+name: flutter-arena
+description: Helm chart for FLUTTER ARENA stateless API and isolated Dart code-runner
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

@@ -1,0 +1,136 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-flutter_arena}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-flutter_arena_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-flutter_arena}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - app-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-flutter_arena}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    networks:
+      - app-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - app-net
+
+  code-runner:
+    build:
+      context: ./services/code-runner
+    read_only: true
+    user: "1001:1001"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cpus: "0.50"
+    mem_limit: 256m
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - runner-net
+
+  api:
+    build:
+      context: ./apps/api
+    ports:
+      - "4000:4000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-flutter_arena}:${POSTGRES_PASSWORD:-flutter_arena_dev}@postgres:5432/${POSTGRES_DB:-flutter_arena}?schema=public
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change-this-access-secret-in-prod}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-this-refresh-secret-in-prod}
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:8080}
+      CODE_RUNNER_URL: http://code-runner:4001
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SCORE_WEIGHT_CORRECTNESS: ${SCORE_WEIGHT_CORRECTNESS:-0.35}
+      SCORE_WEIGHT_DIFFICULTY: ${SCORE_WEIGHT_DIFFICULTY:-0.25}
+      SCORE_WEIGHT_CONSISTENCY: ${SCORE_WEIGHT_CONSISTENCY:-0.20}
+      SCORE_WEIGHT_PRACTICAL: ${SCORE_WEIGHT_PRACTICAL:-0.20}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      code-runner:
+        condition: service_started
+    networks:
+      - app-net
+      - runner-net
+
+  worker:
+    build:
+      context: ./apps/api
+    command: ["node", "dist/main"]
+    environment:
+      WORKER_MODE: "true"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-flutter_arena}:${POSTGRES_PASSWORD:-flutter_arena_dev}@postgres:5432/${POSTGRES_DB:-flutter_arena}?schema=public
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      CODE_RUNNER_URL: http://code-runner:4001
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - app-net
+      - runner-net
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - app-net
+
+  grafana:
+    image: grafana/grafana:latest
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3001:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    networks:
+      - app-net
+
+networks:
+  app-net:
+    driver: bridge
+  runner-net:
+    driver: bridge
+    internal: true
+
+volumes:
+  pgdata:
