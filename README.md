@@ -13,8 +13,26 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org)
 [![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)](https://redis.io)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://www.docker.com)
+[![Download APK](https://img.shields.io/badge/Android%20APK-Download%20Latest%20(50%20MB)-34D399?logo=android&logoColor=white)](https://github.com/gary-production-ft/fluxa/raw/main/releases/fluxa-android-latest.apk)
+
+<br />
+
+![Fluxa Animated Learning Loop](packages/brand/generated/fluxa-demo.svg)
 
 </div>
+
+---
+
+## Download & Install Latest Android APK
+
+Anyone can install **Fluxa** directly on an Android phone (Android 6.0+ / `minSdk 23`, no USB or PC server needed):
+
+- **Direct APK Download:** [**Download `fluxa-android-latest.apk` (50.0 MB)**](https://github.com/gary-production-ft/fluxa/raw/main/releases/fluxa-android-latest.apk) (`releases/fluxa-android-latest.apk`)
+- **Package ID:** `dev.fluxa.app`
+- **Install on Phone:** Tap the downloaded `.apk` file on your Android device and allow *"Install from this source"* when prompted, or install via USB:
+  ```bash
+  adb install -r releases/fluxa-android-latest.apk
+  ```
 
 ---
 

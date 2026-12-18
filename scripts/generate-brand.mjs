@@ -151,7 +151,9 @@ for (const variant of ["dark", "light"]) {
   fs.writeFileSync(path.join(brandOut, `fluxa-wordmark-${variant}.svg`), wordmark, "utf8");
 }
 
-const readmeBanner = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
+// Skip overwriting animated readme-banner.svg if already customized; regenerate other assets cleanly
+if (!fs.existsSync(path.join(brandOut, "readme-banner.svg"))) {
+  const readmeBanner = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#080B16"/>
@@ -167,7 +169,8 @@ const readmeBanner = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 
   <text x="260" y="186" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#22D3EE">${brand.tagline}  •  ${brand.storeSubtitle}</text>
 </svg>
 `;
-fs.writeFileSync(path.join(brandOut, "readme-banner.svg"), readmeBanner, "utf8");
+  fs.writeFileSync(path.join(brandOut, "readme-banner.svg"), readmeBanner, "utf8");
+}
 
 // Social share 1200x630 PNG
 fs.writeFileSync(

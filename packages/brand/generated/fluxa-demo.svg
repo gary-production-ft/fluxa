@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220">
+  <rect width="960" height="220" rx="20" fill="#080B16" stroke="#1E293B" stroke-width="2"/>
+
+  <!-- Step 1: Learn -->
+  <rect x="30" y="38" width="200" height="144" rx="16" fill="#11172A" stroke="#8B5CF6" stroke-width="2"/>
+  <text x="50" y="72" font-family="monospace" font-size="13" fill="#22D3EE">01 • LEARN</text>
+  <text x="50" y="102" font-family="sans-serif" font-size="18" font-weight="700" fill="#F8FAFC">Dart &amp; Flutter</text>
+  <text x="50" y="128" font-family="sans-serif" font-size="13" fill="#94A3B8">Interactive Snippets</text>
+  <text x="50" y="156" font-family="monospace" font-size="13" fill="#34D399">+150 XP</text>
+
+  <!-- Animated Connector 1 -->
+  <line x1="234" y1="110" x2="266" y2="110" stroke="#22D3EE" stroke-width="3" stroke-dasharray="6,6">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.2s" repeatCount="indefinite"/>
+  </line>
+
+  <!-- Step 2: Practice -->
+  <rect x="270" y="38" width="200" height="144" rx="16" fill="#11172A" stroke="#22D3EE" stroke-width="2"/>
+  <text x="290" y="72" font-family="monospace" font-size="13" fill="#22D3EE">02 • PRACTICE</text>
+  <text x="290" y="102" font-family="sans-serif" font-size="18" font-weight="700" fill="#F8FAFC">9 Arena Modes</text>
+  <text x="290" y="128" font-family="sans-serif" font-size="13" fill="#94A3B8">Mistake Notebook</text>
+  <text x="290" y="156" font-family="monospace" font-size="13" fill="#FBBF24">Combo 2.0x</text>
+
+  <!-- Animated Connector 2 -->
+  <line x1="474" y1="110" x2="506" y2="110" stroke="#22D3EE" stroke-width="3" stroke-dasharray="6,6">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.2s" repeatCount="indefinite"/>
+  </line>
+
+  <!-- Step 3: Code -->
+  <rect x="510" y="38" width="200" height="144" rx="16" fill="#11172A" stroke="#34D399" stroke-width="2"/>
+  <text x="530" y="72" font-family="monospace" font-size="13" fill="#34D399">03 • CODE</text>
+  <text x="530" y="102" font-family="sans-serif" font-size="18" font-weight="700" fill="#F8FAFC">Dart Sandbox</text>
+  <text x="530" y="128" font-family="sans-serif" font-size="13" fill="#94A3B8">Isolated Runner</text>
+  <text x="530" y="156" font-family="monospace" font-size="13" fill="#34D399">All Tests Pass</text>
+
+  <!-- Animated Connector 3 -->
+  <line x1="714" y1="110" x2="746" y2="110" stroke="#FBBF24" stroke-width="3" stroke-dasharray="6,6">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.2s" repeatCount="indefinite"/>
+  </line>
+
+  <!-- Step 4: Boss Gate -->
+  <rect x="750" y="38" width="180" height="144" rx="16" fill="#11172A" stroke="#FBBF24" stroke-width="2"/>
+  <text x="770" y="72" font-family="monospace" font-size="13" fill="#FBBF24">04 • BOSS</text>
+  <text x="770" y="102" font-family="sans-serif" font-size="18" font-weight="700" fill="#F8FAFC">Dart Guardian</text>
+  <text x="770" y="128" font-family="sans-serif" font-size="13" fill="#94A3B8">85% Pass Gate</text>
+  <text x="770" y="156" font-family="monospace" font-size="13" fill="#FBBF24">+500 XP + Badge</text>
+</svg>
