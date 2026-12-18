@@ -146,7 +146,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                       ),
                       child: Text(
                         q.code!,
-                        style: const TextStyle(fontFamily: 'monospace'),
+                        style: ArenaTypography.code,
                       ),
                     ),
                   ],

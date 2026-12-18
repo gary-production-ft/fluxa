@@ -1,6 +1,6 @@
 <div align="center">
 
-![Fluxa Banner](packages/brand/generated/readme-banner.svg)
+<img src="https://raw.githubusercontent.com/gary-production-ft/fluxa/main/packages/brand/generated/fluxa-banner.gif" alt="Fluxa Animated Banner" width="100%" />
 
 # Fluxa — Learn. Code. Compete.
 
@@ -17,7 +17,7 @@
 
 <br />
 
-![Fluxa Animated Learning Loop](packages/brand/generated/fluxa-demo.svg)
+<img src="https://raw.githubusercontent.com/gary-production-ft/fluxa/main/packages/brand/generated/fluxa-demo.svg" alt="Fluxa Learning Loop" width="100%" />
 
 </div>
 
@@ -96,7 +96,7 @@ Anyone can install **Fluxa** directly on an Android phone (Android 6.0+ / `minSd
 ## 4. Screenshots
 
 <div align="center">
-  <img src="docs/screenshots/mobile-dashboard.png" alt="Fluxa Android 15 Live Device Capture" width="280" />
+  <img src="https://raw.githubusercontent.com/gary-production-ft/fluxa/main/docs/screenshots/mobile-dashboard.png" alt="Fluxa Android 15 Live Device Capture" width="280" />
   <br />
   <sub><em>Live capture from physical Android 15 device (V2144 • 13942390790008N, 637 ms cold start)</em></sub>
 </div>

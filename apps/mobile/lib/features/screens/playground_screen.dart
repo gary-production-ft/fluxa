@@ -122,7 +122,7 @@ class _PlaygroundScreenState extends ConsumerState<PlaygroundScreen> {
               TextField(
                 controller: _codeCtrl,
                 maxLines: 10,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                style: ArenaTypography.code,
                 decoration: const InputDecoration(
                   labelText: 'main.dart',
                   alignLabelWithHint: true,

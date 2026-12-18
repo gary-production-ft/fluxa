@@ -61,7 +61,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   ),
                   child: SelectableText(
                     lesson.codeSnippet,
-                    style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                    style: ArenaTypography.code,
                   ),
                 ),
               ],
@@ -110,7 +110,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   ),
                   child: Text(
                     lesson.predictCode,
-                    style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                    style: ArenaTypography.code,
                   ),
                 ),
                 const SizedBox(height: 12),

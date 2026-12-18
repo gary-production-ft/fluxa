@@ -82,7 +82,7 @@ class _GuestOnboardingScreenState extends ConsumerState<GuestOnboardingScreen> {
                             ),
                             child: const Text(
                               "void main() {\n  const base = 25;\n  print(base * 2);\n}",
-                              style: TextStyle(fontFamily: 'monospace'),
+                              style: ArenaTypography.code,
                             ),
                           ),
                           const SizedBox(height: 14),
