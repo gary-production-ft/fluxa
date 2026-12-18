@@ -57,7 +57,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: cd apps/mobile && flutter pub get && flutter gen-l10n && flutter analyze && flutter test && flutter build web --release && flutter build apk --release --flavor prod
+      - run: node scripts/generate-brand.mjs
+      - run: cd apps/mobile && flutter pub get && flutter gen-l10n && flutter analyze && flutter test && flutter build web --release && flutter build web -t lib/admin/main_admin.dart --release -o build/web-admin && flutter build apk --release --flavor prod
 
   security-sbom:
     runs-on: ubuntu-latest
