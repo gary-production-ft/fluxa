@@ -19,12 +19,16 @@ void main() {
     expect(updated.level, 2);
   });
 
-  testWidgets('FlutterArenaApp renders Dashboard and supports Arabic RTL',
+  testWidgets('FlutterArenaApp renders Splash, skips to Dashboard cleanly',
       (tester) async {
     await tester.pumpWidget(const ProviderScope(child: FlutterArenaApp()));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('FLUTTER ARENA'), findsWidgets);
+    expect(find.text('Fluxa'), findsWidgets);
+    await tester.tap(find.text('Tap anywhere to skip'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
     expect(find.text('Variables, Data Types & Operators'), findsOneWidget);
   });
 

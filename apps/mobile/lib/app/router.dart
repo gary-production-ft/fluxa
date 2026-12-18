@@ -1,24 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../core/motion/motion_primitives.dart';
 import '../core/theme/arena_theme.dart';
 import '../features/screens/auth_onboarding_screen.dart';
 import '../features/screens/boss_battle_screen.dart';
 import '../features/screens/compete_screen.dart';
 import '../features/screens/dashboard_screen.dart';
+import '../features/screens/guest_onboarding_screen.dart';
 import '../features/screens/lesson_screen.dart';
 import '../features/screens/mistakes_revision_screen.dart';
 import '../features/screens/playground_screen.dart';
 import '../features/screens/practice_screen.dart';
 import '../features/screens/profile_screen.dart';
 import '../features/screens/roadmap_screen.dart';
+import '../features/screens/splash_screen.dart';
 import '../l10n/app_localizations.dart';
 
 final appRouter = GoRouter(
-  initialLocation: '/dashboard',
+  initialLocation: '/splash',
   routes: [
     GoRoute(
+      path: '/splash',
+      builder: (_, __) => const SplashScreen(),
+    ),
+    GoRoute(
+      path: '/onboarding-guest',
+      pageBuilder: (_, state) => ScreenTransitions.springSlide(
+        key: state.pageKey,
+        child: const GuestOnboardingScreen(),
+      ),
+    ),
+    GoRoute(
       path: '/auth',
-      builder: (_, __) => const AuthOnboardingScreen(),
+      pageBuilder: (_, state) => ScreenTransitions.springSlide(
+        key: state.pageKey,
+        child: const AuthOnboardingScreen(),
+      ),
     ),
     GoRoute(
       path: '/lesson/:topicId',
