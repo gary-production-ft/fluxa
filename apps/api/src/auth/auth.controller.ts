@@ -41,6 +41,67 @@ export class AuthController {
     return this.auth.requestPasswordReset(body.email);
   }
 
+  @Throttle({ default: { limit: 6, ttl: 60000 } })
+  @Post("otp/request")
+  requestOtp(@Body() body: { email: string }) {
+    return this.auth.requestOtp(body.email);
+  }
+
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Post("otp/verify")
+  verifyOtp(@Body() body: { email: string; code: string }) {
+    return this.auth.verifyOtp(body.email, body.code);
+  }
+
+  @Throttle({ default: { limit: 8, ttl: 60000 } })
+  @Post("admin/login")
+  adminLogin(
+    @Body() body: { email: string; password: string; code: string }
+  ) {
+    return this.auth.adminLogin(body.email, body.password, body.code ?? "");
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Post("2fa/enroll")
+  enrollTotp(@CurrentUser() user: AuthUserPayload) {
+    return this.auth.enrollTotp(user.userId);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Post("2fa/enable")
+  enableTotp(
+    @CurrentUser() user: AuthUserPayload,
+    @Body() body: { code: string }
+  ) {
+    return this.auth.enableTotp(user.userId, body.code);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Post("guest-merge")
+  mergeGuest(
+    @CurrentUser() user: AuthUserPayload,
+    @Body() body: { guestXp: number; completedTopics: string[] }
+  ) {
+    return this.auth.mergeGuestProgress(
+      user.userId,
+      body.guestXp ?? 0,
+      body.completedTopics ?? []
+    );
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Patch("avatar")
+  updateAvatar(
+    @CurrentUser() user: AuthUserPayload,
+    @Body() body: { avatarId: string }
+  ) {
+    return this.auth.updateAvatar(user.userId, body.avatarId);
+  }
+
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   @Post("logout-all")

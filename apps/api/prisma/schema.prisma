@@ -10,6 +10,11 @@ datasource db {
 enum Role {
   STUDENT
   ADMIN
+  SUPER_ADMIN
+  CONTENT_ADMIN
+  MODERATOR
+  SUPPORT
+  ANALYST
 }
 
 enum Difficulty {
@@ -55,6 +60,12 @@ model User {
   lockedUntil         DateTime?
   quietHoursStart     Int?                // 0..23 hour in user timezone
   quietHoursEnd       Int?                // 0..23 hour in user timezone
+  totpSecretEnc       String?
+  totpEnabled         Boolean             @default(false)
+  recoveryCodeHashes  String[]            @default([])
+  suspended           Boolean             @default(false)
+  avatarId            String              @default("flux-1")
+  leaderboardOptOut   Boolean             @default(false)
   createdAt           DateTime            @default(now())
   updatedAt           DateTime            @updatedAt
 
@@ -251,6 +262,8 @@ model Question {
   explanation    String
   xpValue        Int          @default(25)
   published      Boolean      @default(false)
+  status         String       @default("published") // draft | in_review | published
+  flaggedCount   Int          @default(0)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
@@ -465,6 +478,56 @@ model LeaderboardSnapshot {
 
   @@unique([userId, scope])
   @@index([scope, compositeScore])
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  email     String
+  codeHash  String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+}
+
+model QuestionVersion {
+  id         String   @id @default(cuid())
+  questionId String
+  version    Int
+  snapshot   Json
+  editedBy   String
+  createdAt  DateTime @default(now())
+
+  @@index([questionId, version])
+}
+
+model FeatureFlag {
+  key         String   @id
+  enabled     Boolean  @default(false)
+  description String
+  updatedAt   DateTime @updatedAt
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  active    Boolean  @default(true)
+  createdBy String
+  createdAt DateTime @default(now())
+}
+
+model GamificationConfig {
+  id              String   @id @default("default")
+  version         Int      @default(1)
+  baseLevelXp     Int      @default(500)
+  streakFreezeMax Int      @default(3)
+  weightCorrect   Float    @default(0.35)
+  weightDiff      Float    @default(0.25)
+  weightConsist   Float    @default(0.20)
+  weightPractical Float    @default(0.20)
+  updatedAt       DateTime @updatedAt
 }
 
 model CodeSubmission {

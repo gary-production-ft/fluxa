@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -12,6 +13,13 @@ import { computeLevelAndRank } from "../domain/mastery.engine";
 import { PrismaService } from "../prisma/prisma.service";
 import { LocalEmailProvider } from "../providers/providers";
 import { LoginDto, OnboardingDto, SignUpDto } from "./auth.dto";
+import { checkPasswordPolicy } from "./password-policy";
+import {
+  buildOtpAuthUri,
+  generateRecoveryCodes,
+  generateTotpSecret,
+  verifyTotpCode,
+} from "./totp.util";
 
 @Injectable()
 export class AuthService {
@@ -30,9 +38,10 @@ export class AuthService {
   private async issueTokens(
     userId: string,
     email: string,
-    role: "STUDENT" | "ADMIN",
+    role: string,
     familyId?: string,
-    deviceName = "Flutter Arena Client"
+    deviceName = "Fluxa Client",
+    accessTtl: "15m" | "30m" = "15m"
   ) {
     const accessToken = await this.jwt.signAsync(
       { sub: userId, email, role },
@@ -40,7 +49,7 @@ export class AuthService {
         secret:
           this.config.get<string>("JWT_ACCESS_SECRET") ??
           "dev-access-secret-change-me",
-        expiresIn: "15m",
+        expiresIn: accessTtl,
       }
     );
 
@@ -67,6 +76,11 @@ export class AuthService {
     });
     if (existing) {
       throw new ConflictException("Email already registered");
+    }
+
+    const policy = checkPasswordPolicy(dto.password);
+    if (policy.error) {
+      throw new BadRequestException(policy.error);
     }
 
     const passwordHash = await argon2.hash(dto.password, {
@@ -132,8 +146,9 @@ export class AuthService {
     const valid = await argon2.verify(user.passwordHash, dto.password);
     if (!valid) {
       const nextFails = user.failedLoginCount + 1;
+      const backoffMins = nextFails >= 3 ? Math.min(15, Math.pow(2, nextFails - 3)) : 0;
       const lockedUntil =
-        nextFails >= 5 ? new Date(Date.now() + 15 * 60 * 1000) : null;
+        backoffMins > 0 ? new Date(Date.now() + backoffMins * 60 * 1000) : null;
       await this.prisma.user.update({
         where: { id: user.id },
         data: { failedLoginCount: nextFails, lockedUntil },
@@ -234,6 +249,161 @@ export class AuthService {
     await this.prisma.user.update({
       where: { id: userId },
       data: { locale },
+    });
+    return this.getUserProfile(userId);
+  }
+
+  async requestOtp(email: string) {
+    const clean = email.toLowerCase();
+    const code = String(crypto.randomInt(100000, 999999));
+    const codeHash = this.hashRefreshToken(code);
+    await this.prisma.otpCode.create({
+      data: {
+        email: clean,
+        codeHash,
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      },
+    });
+    await this.emailProvider.send(
+      clean,
+      "Fluxa Magic Login Code",
+      `Your one-time login code is: ${code}`
+    );
+    return { ok: true };
+  }
+
+  async verifyOtp(email: string, code: string) {
+    const clean = email.toLowerCase();
+    const codeHash = this.hashRefreshToken(code.trim());
+    const otp = await this.prisma.otpCode.findFirst({
+      where: {
+        email: clean,
+        codeHash,
+        usedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+    if (!otp) throw new UnauthorizedException("Invalid or expired code");
+
+    await this.prisma.otpCode.update({
+      where: { id: otp.id },
+      data: { usedAt: new Date() },
+    });
+
+    const user = await this.prisma.user.findUnique({ where: { email: clean } });
+    if (!user) throw new UnauthorizedException("Invalid or expired code");
+
+    const tokens = await this.issueTokens(user.id, user.email, user.role);
+    const profile = await this.getUserProfile(user.id);
+    return { ...tokens, user: profile };
+  }
+
+  async mergeGuestProgress(
+    userId: string,
+    guestXp: number,
+    completedTopics: string[]
+  ) {
+    const safeXp = Math.max(0, Math.min(300, guestXp));
+    if (safeXp > 0) {
+      await this.prisma.$transaction([
+        this.prisma.xpEvent.create({
+          data: {
+            userId,
+            amount: safeXp,
+            category: "practice",
+            label: "Merged guest first-win progress",
+          },
+        }),
+        this.prisma.user.update({
+          where: { id: userId },
+          data: { totalXp: { increment: safeXp } },
+        }),
+      ]);
+    }
+    for (const topicId of completedTopics.slice(0, 3)) {
+      const lesson = await this.prisma.lesson.findUnique({ where: { topicId } });
+      if (lesson) {
+        await this.prisma.lessonCompletion.upsert({
+          where: { userId_topicId: { userId, topicId } },
+          update: {},
+          create: { userId, lessonId: lesson.id, topicId },
+        });
+      }
+    }
+    return this.getUserProfile(userId);
+  }
+
+  async enrollTotp(userId: string) {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const secret = generateTotpSecret();
+    const { plain, hashes } = generateRecoveryCodes(10);
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { totpSecretEnc: secret, recoveryCodeHashes: hashes },
+    });
+    return {
+      secret,
+      otpauthUri: buildOtpAuthUri(user.email, secret),
+      recoveryCodes: plain,
+    };
+  }
+
+  async enableTotp(userId: string, code: string) {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!user.totpSecretEnc || !verifyTotpCode(user.totpSecretEnc, code)) {
+      throw new UnauthorizedException("Invalid 2FA code");
+    }
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { totpEnabled: true },
+    });
+    return { totpEnabled: true };
+  }
+
+  async adminLogin(email: string, password: string, totpOrRecovery: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+    });
+    if (!user || user.role === "STUDENT") {
+      throw new UnauthorizedException("Invalid admin credentials");
+    }
+    const valid = await argon2.verify(user.passwordHash, password);
+    if (!valid) throw new UnauthorizedException("Invalid admin credentials");
+
+    if (user.totpEnabled && user.totpSecretEnc) {
+      const okTotp = verifyTotpCode(user.totpSecretEnc, totpOrRecovery);
+      if (!okTotp) {
+        const recHash = this.hashRefreshToken(totpOrRecovery.trim().toUpperCase());
+        const idx = user.recoveryCodeHashes.indexOf(recHash);
+        if (idx === -1) {
+          throw new UnauthorizedException("Invalid 2FA or recovery code");
+        }
+        const nextHashes = [...user.recoveryCodeHashes];
+        nextHashes.splice(idx, 1);
+        await this.prisma.user.update({
+          where: { id: user.id },
+          data: { recoveryCodeHashes: nextHashes },
+        });
+      }
+    }
+
+    const tokens = await this.issueTokens(
+      user.id,
+      user.email,
+      user.role,
+      undefined,
+      "Fluxa Admin Web",
+      "30m"
+    );
+    const profile = await this.getUserProfile(user.id);
+    return { ...tokens, user: profile };
+  }
+
+  async updateAvatar(userId: string, avatarId: string) {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { avatarId },
     });
     return this.getUserProfile(userId);
   }
