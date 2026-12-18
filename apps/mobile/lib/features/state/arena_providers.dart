@@ -90,6 +90,10 @@ class UserNotifier extends StateNotifier<ArenaUser> {
     state = state.copyWith(name: name, onboardingCompleted: true);
   }
 
+  void applyAuthenticatedUser(ArenaUser user) {
+    state = user;
+  }
+
   void resetForSignOut() {
     state = ArenaUser.initial();
   }

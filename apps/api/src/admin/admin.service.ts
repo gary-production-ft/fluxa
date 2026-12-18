@@ -1,10 +1,12 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { Prisma } from "@prisma/client";
+import { Prisma, Role } from "@prisma/client";
 import { z } from "zod";
+import { ROLE_PERMISSIONS } from "../common/rbac/rbac";
 import { PrismaService } from "../prisma/prisma.service";
 import { RedisService } from "../redis/redis.service";
 
@@ -371,30 +373,93 @@ export class AdminService {
     return { imported: results.length, ids: results };
   }
 
-  async listUsers(query = "") {
-    return this.prisma.user.findMany({
-      where: query
+  async listUsers(params: {
+    q?: string;
+    role?: string;
+    status?: string;
+    page?: number;
+    limit?: number;
+  } = {}) {
+    const q = (params.q ?? "").trim();
+    const role = (params.role ?? "").trim();
+    const status = (params.status ?? "").trim();
+    const page = Math.max(1, params.page ?? 1);
+    const limit = Math.min(100, Math.max(1, params.limit ?? 25));
+    const now = new Date();
+
+    const where: Prisma.UserWhereInput = {
+      ...(q
         ? {
             OR: [
-              { email: { contains: query, mode: "insensitive" } },
-              { name: { contains: query, mode: "insensitive" } },
+              { email: { contains: q, mode: "insensitive" } },
+              { name: { contains: q, mode: "insensitive" } },
+              { handle: { contains: q, mode: "insensitive" } },
             ],
           }
-        : undefined,
+        : {}),
+      ...(role && role in ROLE_PERMISSIONS ? { role: role as Role } : {}),
+      ...(status === "suspended"
+        ? { suspended: true }
+        : status === "active"
+          ? { suspended: false }
+          : status === "locked"
+            ? { lockedUntil: { gt: now } }
+            : {}),
+    };
+
+    const [items, total] = await Promise.all([
+      this.prisma.user.findMany({
+        where,
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          handle: true,
+          role: true,
+          level: true,
+          totalXp: true,
+          suspended: true,
+          lockedUntil: true,
+          createdAt: true,
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: "desc" },
+      }),
+      this.prisma.user.count({ where }),
+    ]);
+
+    return { items, total, page, limit };
+  }
+
+  async updateUserRole(actorId: string, targetUserId: string, role: string) {
+    if (!(role in ROLE_PERMISSIONS)) {
+      throw new BadRequestException(`Invalid role: ${role}`);
+    }
+    if (actorId === targetUserId && role === "STUDENT") {
+      throw new ForbiddenException("Cannot demote your own admin account");
+    }
+    const existing = await this.prisma.user.findUnique({
+      where: { id: targetUserId },
+    });
+    if (!existing) throw new NotFoundException("User not found");
+
+    const updated = await this.prisma.user.update({
+      where: { id: targetUserId },
+      data: { role: role as Role },
       select: {
         id: true,
         email: true,
         name: true,
-        handle: true,
         role: true,
-        level: true,
-        totalXp: true,
         suspended: true,
-        createdAt: true,
       },
-      take: 50,
-      orderBy: { createdAt: "desc" },
     });
+    await this.recordAudit(actorId, "UPDATE_USER_ROLE", "User", targetUserId, {
+      previousRole: existing.role,
+      newRole: role,
+    });
+    return updated;
   }
 
   async adjustUserXp(
@@ -447,17 +512,35 @@ export class AdminService {
   }
 
   async getAnalyticsOverview() {
-    const [totalUsers, totalAttempts, correctAttempts, bossAttempts, bossPassed] =
-      await Promise.all([
-        this.prisma.user.count(),
-        this.prisma.questionAttempt.count(),
-        this.prisma.questionAttempt.count({ where: { isCorrect: true } }),
-        this.prisma.bossAttempt.count(),
-        this.prisma.bossAttempt.count({ where: { status: "passed" } }),
-      ]);
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const [
+      totalUsers,
+      newUsers7d,
+      suspendedUsers,
+      publishedQuestions,
+      totalQuestions,
+      totalAttempts,
+      correctAttempts,
+      bossAttempts,
+      bossPassed,
+    ] = await Promise.all([
+      this.prisma.user.count(),
+      this.prisma.user.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
+      this.prisma.user.count({ where: { suspended: true } }),
+      this.prisma.question.count({ where: { published: true } }),
+      this.prisma.question.count(),
+      this.prisma.questionAttempt.count(),
+      this.prisma.questionAttempt.count({ where: { isCorrect: true } }),
+      this.prisma.bossAttempt.count(),
+      this.prisma.bossAttempt.count({ where: { status: "passed" } }),
+    ]);
 
     return {
       totalUsers,
+      newUsers7d,
+      suspendedUsers,
+      publishedQuestions,
+      totalQuestions,
       totalAttempts,
       averageAccuracyPercent:
         totalAttempts > 0 ? Math.round((correctAttempts / totalAttempts) * 100) : 0,
@@ -544,10 +627,14 @@ export class AdminService {
     return { removed: true };
   }
 
-  async listAuditLogs() {
+  async listAuditLogs(action = "", limit = 100) {
+    const cleanAction = action.trim();
     return this.prisma.auditLog.findMany({
+      where: cleanAction
+        ? { action: { contains: cleanAction, mode: "insensitive" } }
+        : undefined,
       orderBy: { createdAt: "desc" },
-      take: 100,
+      take: Math.min(200, Math.max(1, limit)),
     });
   }
 }

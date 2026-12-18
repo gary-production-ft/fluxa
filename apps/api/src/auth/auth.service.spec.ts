@@ -1,4 +1,9 @@
+import { ForbiddenException, UnauthorizedException } from "@nestjs/common";
+import type { ConfigService } from "@nestjs/config";
+import type { JwtService } from "@nestjs/jwt";
 import { hasPermission, ROLE_PERMISSIONS } from "../common/rbac/rbac";
+import type { PrismaService } from "../prisma/prisma.service";
+import { AuthService } from "./auth.service";
 import { checkPasswordPolicy } from "./password-policy";
 import {
   buildOtpAuthUri,
@@ -43,5 +48,34 @@ describe("Auth Hardening, TOTP 2FA & 5-Role RBAC", () => {
     expect(hasPermission("ANALYST", "analytics:read")).toBe(true);
     expect(hasPermission("ANALYST", "users:write")).toBe(false);
     expect(ROLE_PERMISSIONS.SUPER_ADMIN.length).toBeGreaterThanOrEqual(12);
+  });
+
+  it("blocks suspended users on login and rejects invalid password reset codes", async () => {
+    const mockPrisma = {
+      user: {
+        findUnique: jest.fn(async () => ({
+          id: "u-susp",
+          email: "susp@fluxa.dev",
+          suspended: true,
+        })),
+      },
+      otpCode: {
+        findFirst: jest.fn(async () => null),
+      },
+    } as unknown as PrismaService;
+
+    const svc = new AuthService(
+      mockPrisma,
+      {} as JwtService,
+      { get: () => "test-secret" } as unknown as ConfigService
+    );
+
+    await expect(
+      svc.login({ email: "susp@fluxa.dev", password: "FluxaPass123!" })
+    ).rejects.toThrow(ForbiddenException);
+
+    await expect(
+      svc.confirmPasswordReset("aria@fluxa.dev", "000000", "FluxaArena#2026!")
+    ).rejects.toThrow(UnauthorizedException);
   });
 });

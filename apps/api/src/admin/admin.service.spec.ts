@@ -40,7 +40,10 @@ describe("Admin Question Validation & Audit Completeness", () => {
         update: jest.fn(async () => ({ id: "q-1", published: true })),
       },
       xpEvent: { create: jest.fn(async () => ({})) },
-      user: { update: jest.fn(async () => ({ id: "u-1", totalXp: 150 })) },
+      user: {
+        findUnique: jest.fn(async () => ({ id: "u-1", role: "STUDENT" })),
+        update: jest.fn(async () => ({ id: "u-1", totalXp: 150, role: "MODERATOR" })),
+      },
       featureFlag: { upsert: jest.fn(async () => ({ key: "beta", enabled: true })) },
       $transaction: jest.fn(async (ops: Promise<unknown>[]) => Promise.all(ops)),
     } as unknown as PrismaService;
@@ -61,7 +64,11 @@ describe("Admin Question Validation & Audit Completeness", () => {
     await svc.setQuestionPublished("adm-1", "q-1", true);
     await svc.adjustUserXp("adm-1", "u-1", 50, "Competition bonus");
     await svc.upsertFeatureFlag("adm-1", "beta", true, "Beta");
+    await svc.updateUserRole("adm-1", "u-1", "MODERATOR");
 
-    expect(auditLogCreate).toHaveBeenCalledTimes(4);
+    expect(auditLogCreate).toHaveBeenCalledTimes(5);
+    await expect(svc.updateUserRole("adm-1", "adm-1", "STUDENT")).rejects.toThrow(
+      "Cannot demote your own admin account"
+    );
   });
 });

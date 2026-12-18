@@ -114,8 +114,30 @@ export class AdminController {
 
   @RequirePermission("users:read")
   @Get("users")
-  listUsers(@Query("q") q = "") {
-    return this.admin.listUsers(q);
+  listUsers(
+    @Query("q") q = "",
+    @Query("role") role = "",
+    @Query("status") status = "",
+    @Query("page") page = "1",
+    @Query("limit") limit = "25"
+  ) {
+    return this.admin.listUsers({
+      q,
+      role,
+      status,
+      page: Number(page) || 1,
+      limit: Number(limit) || 25,
+    });
+  }
+
+  @RequirePermission("users:write")
+  @Patch("users/:id/role")
+  updateUserRole(
+    @CurrentUser() user: AuthUserPayload,
+    @Param("id") id: string,
+    @Body() body: { role: string }
+  ) {
+    return this.admin.updateUserRole(user.userId, id, body.role);
   }
 
   @RequirePermission("users:xp_adjust")
@@ -203,7 +225,7 @@ export class AdminController {
 
   @RequirePermission("audit:read")
   @Get("audit-logs")
-  listAuditLogs() {
-    return this.admin.listAuditLogs();
+  listAuditLogs(@Query("action") action = "", @Query("limit") limit = "100") {
+    return this.admin.listAuditLogs(action, Number(limit) || 100);
   }
 }

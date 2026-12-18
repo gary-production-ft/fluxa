@@ -6,7 +6,13 @@ import {
   CurrentUser,
 } from "../common/decorators/current-user.decorator";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
-import { LoginDto, OnboardingDto, RefreshDto, SignUpDto } from "./auth.dto";
+import {
+  ConfirmPasswordResetDto,
+  LoginDto,
+  OnboardingDto,
+  RefreshDto,
+  SignUpDto,
+} from "./auth.dto";
 import { AuthService } from "./auth.service";
 
 @ApiTags("auth")
@@ -36,9 +42,16 @@ export class AuthController {
     return this.auth.logout(dto.refreshToken);
   }
 
+  @Throttle({ default: { limit: 6, ttl: 60000 } })
   @Post("password-reset")
   passwordReset(@Body() body: { email: string }) {
     return this.auth.requestPasswordReset(body.email);
+  }
+
+  @Throttle({ default: { limit: 6, ttl: 60000 } })
+  @Post("password-reset/confirm")
+  confirmPasswordReset(@Body() dto: ConfirmPasswordResetDto) {
+    return this.auth.confirmPasswordReset(dto.email, dto.code, dto.newPassword);
   }
 
   @Throttle({ default: { limit: 6, ttl: 60000 } })

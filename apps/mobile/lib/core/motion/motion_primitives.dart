@@ -290,7 +290,14 @@ class JellyProgressBar extends ConsumerWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(label!, style: Theme.of(context).textTheme.bodyMedium),
+                    Expanded(
+                      child: Text(
+                        label!,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     Text(
                       '${(clamped * 100).round()}%',
                       style: const TextStyle(

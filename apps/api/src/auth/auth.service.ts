@@ -120,7 +120,7 @@ export class AuthService {
 
     await this.emailProvider.send(
       user.email,
-      "Welcome to Flutter Arena",
+      "Welcome to Fluxa",
       `Verify your email with token: verify-${user.id.slice(0, 8)}`
     );
 
@@ -135,6 +135,12 @@ export class AuthService {
     });
     if (!user) {
       throw new UnauthorizedException("Invalid credentials");
+    }
+
+    if (user.suspended) {
+      throw new ForbiddenException(
+        "Your account has been suspended. Please contact support."
+      );
     }
 
     if (user.lockedUntil && user.lockedUntil > new Date()) {
@@ -231,18 +237,84 @@ export class AuthService {
   }
 
   async requestPasswordReset(email: string) {
+    const clean = email.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({
-      where: { email: email.toLowerCase() },
+      where: { email: clean },
     });
-    if (user) {
-      const code = crypto.randomBytes(16).toString("hex");
+    if (user && !user.suspended) {
+      const code = String(crypto.randomInt(100000, 999999));
+      const codeHash = this.hashRefreshToken(code);
+      await this.prisma.otpCode.create({
+        data: {
+          email: `reset:${clean}`,
+          codeHash,
+          expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+        },
+      });
       await this.emailProvider.send(
         user.email,
-        "Flutter Arena Password Reset",
-        `Reset token: ${code}`
+        "Fluxa Password Reset Code",
+        `Your 6-digit password reset code is: ${code} (expires in 15 minutes)`
       );
     }
-    return { ok: true };
+    return {
+      ok: true,
+      message:
+        "If an account exists for that email, a 6-digit reset code has been sent.",
+    };
+  }
+
+  async confirmPasswordReset(email: string, code: string, newPassword: string) {
+    const clean = email.trim().toLowerCase();
+    const policy = checkPasswordPolicy(newPassword);
+    if (policy.error) {
+      throw new BadRequestException(policy.error);
+    }
+
+    const codeHash = this.hashRefreshToken(code.trim());
+    const resetRecord = await this.prisma.otpCode.findFirst({
+      where: {
+        email: `reset:${clean}`,
+        codeHash,
+        usedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    if (!resetRecord) {
+      throw new UnauthorizedException("Invalid or expired password reset code");
+    }
+
+    const user = await this.prisma.user.findUnique({ where: { email: clean } });
+    if (!user) {
+      throw new UnauthorizedException("Invalid or expired password reset code");
+    }
+
+    const passwordHash = await argon2.hash(newPassword, {
+      type: argon2.argon2id,
+    });
+
+    await this.prisma.$transaction([
+      this.prisma.otpCode.update({
+        where: { id: resetRecord.id },
+        data: { usedAt: new Date() },
+      }),
+      this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          passwordHash,
+          failedLoginCount: 0,
+          lockedUntil: null,
+        },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId: user.id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
+
+    return { ok: true, message: "Password updated. Please sign in." };
   }
 
   async updateLocale(userId: string, locale: string) {
@@ -293,6 +365,11 @@ export class AuthService {
 
     const user = await this.prisma.user.findUnique({ where: { email: clean } });
     if (!user) throw new UnauthorizedException("Invalid or expired code");
+    if (user.suspended) {
+      throw new ForbiddenException(
+        "Your account has been suspended. Please contact support."
+      );
+    }
 
     const tokens = await this.issueTokens(user.id, user.email, user.role);
     const profile = await this.getUserProfile(user.id);
@@ -367,6 +444,9 @@ export class AuthService {
     });
     if (!user || user.role === "STUDENT") {
       throw new UnauthorizedException("Invalid admin credentials");
+    }
+    if (user.suspended) {
+      throw new ForbiddenException("Admin account is suspended");
     }
     const valid = await argon2.verify(user.passwordHash, password);
     if (!valid) throw new UnauthorizedException("Invalid admin credentials");

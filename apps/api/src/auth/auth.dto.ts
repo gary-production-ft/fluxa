@@ -48,6 +48,22 @@ export class RefreshDto {
   refreshToken!: string;
 }
 
+export class ConfirmPasswordResetDto {
+  @ApiProperty({ example: "aria@fluxa.dev" })
+  @IsEmail()
+  email!: string;
+
+  @ApiProperty({ example: "123456" })
+  @IsString()
+  @MinLength(4)
+  code!: string;
+
+  @ApiProperty({ example: "NewStrongPass123!" })
+  @IsString()
+  @MinLength(8)
+  newPassword!: string;
+}
+
 export class OnboardingDto {
   @ApiProperty({
     enum: [

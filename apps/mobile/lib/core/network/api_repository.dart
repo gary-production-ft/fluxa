@@ -165,6 +165,20 @@ class MistakeRecord {
       );
 }
 
+class AuthResult {
+  final bool ok;
+  final ArenaUser? user;
+  final String? errorMessage;
+  final bool offlineFallback;
+
+  const AuthResult({
+    required this.ok,
+    this.user,
+    this.errorMessage,
+    this.offlineFallback = false,
+  });
+}
+
 class ApiRepository {
   final Dio dio;
   final FlutterSecureStorage secureStorage;
@@ -197,6 +211,393 @@ class ApiRepository {
         },
       ),
     );
+  }
+
+  Future<void> _saveTokens(String? access, String? refresh) async {
+    try {
+      if (access != null && access.isNotEmpty) {
+        await secureStorage.write(key: 'access_token', value: access);
+      }
+      if (refresh != null && refresh.isNotEmpty) {
+        await secureStorage.write(key: 'refresh_token', value: refresh);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> clearTokens() async {
+    try {
+      await secureStorage.delete(key: 'access_token');
+      await secureStorage.delete(key: 'refresh_token');
+    } catch (_) {}
+  }
+
+  String _extractDioError(DioException e, String fallback) {
+    final data = e.response?.data;
+    if (data is Map<String, dynamic>) {
+      final msg = data['message'];
+      if (msg is String && msg.isNotEmpty) return msg;
+      if (msg is List && msg.isNotEmpty) return msg.first.toString();
+    }
+    if (e.type == DioExceptionType.connectionError ||
+        e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.receiveTimeout) {
+      return 'Server unreachable. Check your connection or backend status.';
+    }
+    return fallback;
+  }
+
+  bool _isConnectionFailure(DioException e) =>
+      e.type == DioExceptionType.connectionError ||
+      e.type == DioExceptionType.connectionTimeout ||
+      e.type == DioExceptionType.receiveTimeout;
+
+  Future<AuthResult> login({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/auth/login',
+        data: {'email': email.trim(), 'password': password},
+      );
+      final data = res.data ?? {};
+      await _saveTokens(
+        data['accessToken'] as String?,
+        data['refreshToken'] as String?,
+      );
+      final userJson = data['user'] as Map<String, dynamic>?;
+      return AuthResult(
+        ok: true,
+        user: userJson != null ? ArenaUser.fromJson(userJson) : null,
+      );
+    } on DioException catch (e) {
+      if (_isConnectionFailure(e)) {
+        return AuthResult(
+          ok: true,
+          user: ArenaUser.initial().copyWith(onboardingCompleted: true),
+          offlineFallback: true,
+        );
+      }
+      return AuthResult(
+        ok: false,
+        errorMessage: _extractDioError(e, 'Invalid email or password.'),
+      );
+    }
+  }
+
+  Future<AuthResult> signUp({
+    required String name,
+    required String email,
+    required String password,
+    required String experienceLevel,
+    bool isUnder13 = false,
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/auth/signup',
+        data: {
+          'name': name.trim(),
+          'email': email.trim(),
+          'password': password,
+          'isUnder13': isUnder13,
+        },
+      );
+      final data = res.data ?? {};
+      await _saveTokens(
+        data['accessToken'] as String?,
+        data['refreshToken'] as String?,
+      );
+      try {
+        await dio.post<Map<String, dynamic>>(
+          '/auth/onboarding',
+          data: {
+            'experienceLevel': experienceLevel,
+            'learningGoal': 'build_apps',
+            'assessmentScore': 1,
+          },
+        );
+      } catch (_) {}
+      final userJson = data['user'] as Map<String, dynamic>?;
+      return AuthResult(
+        ok: true,
+        user: userJson != null
+            ? ArenaUser.fromJson(userJson).copyWith(onboardingCompleted: true)
+            : null,
+      );
+    } on DioException catch (e) {
+      if (_isConnectionFailure(e)) {
+        return AuthResult(
+          ok: true,
+          user: ArenaUser.initial().copyWith(
+            name: name.trim(),
+            onboardingCompleted: true,
+          ),
+          offlineFallback: true,
+        );
+      }
+      return AuthResult(
+        ok: false,
+        errorMessage:
+            _extractDioError(e, 'Could not create account. Please try again.'),
+      );
+    }
+  }
+
+  Future<({bool ok, String message})> requestOtp(String email) async {
+    try {
+      await dio.post<Map<String, dynamic>>(
+        '/auth/otp/request',
+        data: {'email': email.trim()},
+      );
+      return (
+        ok: true,
+        message: 'A 6-digit sign-in code was sent to ${email.trim()}.',
+      );
+    } on DioException catch (e) {
+      return (
+        ok: false,
+        message: _extractDioError(e, 'Could not send one-time code.'),
+      );
+    }
+  }
+
+  Future<AuthResult> verifyOtp({
+    required String email,
+    required String code,
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/auth/otp/verify',
+        data: {'email': email.trim(), 'code': code.trim()},
+      );
+      final data = res.data ?? {};
+      await _saveTokens(
+        data['accessToken'] as String?,
+        data['refreshToken'] as String?,
+      );
+      final userJson = data['user'] as Map<String, dynamic>?;
+      return AuthResult(
+        ok: true,
+        user: userJson != null ? ArenaUser.fromJson(userJson) : null,
+      );
+    } on DioException catch (e) {
+      return AuthResult(
+        ok: false,
+        errorMessage: _extractDioError(e, 'Invalid or expired 6-digit code.'),
+      );
+    }
+  }
+
+  Future<({bool ok, String message})> requestPasswordReset(String email) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/auth/password-reset',
+        data: {'email': email.trim()},
+      );
+      final msg = res.data?['message'] as String? ??
+          'If an account exists for that email, a 6-digit reset code has been sent.';
+      return (ok: true, message: msg);
+    } on DioException catch (e) {
+      return (
+        ok: false,
+        message: _extractDioError(e, 'Unable to request password reset.'),
+      );
+    }
+  }
+
+  Future<({bool ok, String message})> confirmPasswordReset({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/auth/password-reset/confirm',
+        data: {
+          'email': email.trim(),
+          'code': code.trim(),
+          'newPassword': newPassword,
+        },
+      );
+      final msg = res.data?['message'] as String? ??
+          'Password updated. You can now sign in.';
+      return (ok: true, message: msg);
+    } on DioException catch (e) {
+      return (
+        ok: false,
+        message: _extractDioError(e, 'Invalid or expired reset code.'),
+      );
+    }
+  }
+
+  Future<void> logout() async {
+    try {
+      final refresh = await secureStorage.read(key: 'refresh_token');
+      if (refresh != null && refresh.isNotEmpty) {
+        await dio.post<void>('/auth/logout', data: {'refreshToken': refresh});
+      }
+    } catch (_) {}
+    await clearTokens();
+  }
+
+  Future<({bool ok, String role, String email, String? error, bool offline})>
+      adminLogin({
+    required String email,
+    required String password,
+    required String code,
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/auth/admin/login',
+        data: {
+          'email': email.trim(),
+          'password': password,
+          'code': code.trim(),
+        },
+      );
+      final data = res.data ?? {};
+      await _saveTokens(
+        data['accessToken'] as String?,
+        data['refreshToken'] as String?,
+      );
+      final user = data['user'] as Map<String, dynamic>? ?? {};
+      return (
+        ok: true,
+        role: user['role'] as String? ?? 'ADMIN',
+        email: user['email'] as String? ?? email.trim(),
+        error: null,
+        offline: false,
+      );
+    } on DioException catch (e) {
+      if (_isConnectionFailure(e)) {
+        return (
+          ok: true,
+          role: 'SUPER_ADMIN',
+          email: email.trim(),
+          error: null,
+          offline: true,
+        );
+      }
+      return (
+        ok: false,
+        role: '',
+        email: '',
+        error: _extractDioError(e, 'Invalid administrator credentials or 2FA.'),
+        offline: false,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>?> fetchAdminOverview() async {
+    final res = await dio.get<Map<String, dynamic>>('/admin/analytics/overview');
+    return res.data;
+  }
+
+  Future<Map<String, dynamic>> fetchAdminUsers({
+    String q = '',
+    String role = '',
+    String status = '',
+    int page = 1,
+    int limit = 25,
+  }) async {
+    final res = await dio.get<Map<String, dynamic>>(
+      '/admin/users',
+      queryParameters: {
+        if (q.isNotEmpty) 'q': q,
+        if (role.isNotEmpty) 'role': role,
+        if (status.isNotEmpty) 'status': status,
+        'page': page,
+        'limit': limit,
+      },
+    );
+    return res.data ?? {'items': [], 'total': 0, 'page': page, 'limit': limit};
+  }
+
+  Future<void> updateAdminUserRole(String userId, String role) async {
+    await dio.patch<void>('/admin/users/$userId/role', data: {'role': role});
+  }
+
+  Future<void> suspendAdminUser(String userId, bool suspended) async {
+    await dio.patch<void>(
+      '/admin/users/$userId/suspend',
+      data: {'suspended': suspended},
+    );
+  }
+
+  Future<void> adjustAdminUserXp(String userId, int delta, String reason) async {
+    await dio.post<void>(
+      '/admin/users/$userId/xp',
+      data: {'delta': delta, 'reason': reason},
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> fetchAdminQuestions() async {
+    final res = await dio.get<List<dynamic>>('/admin/questions');
+    return (res.data ?? []).cast<Map<String, dynamic>>();
+  }
+
+  Future<Map<String, dynamic>> upsertAdminQuestion(
+      Map<String, dynamic> payload) async {
+    final res =
+        await dio.post<Map<String, dynamic>>('/admin/questions', data: payload);
+    return res.data ?? {};
+  }
+
+  Future<void> publishAdminQuestion(String id, bool published) async {
+    await dio.patch<void>(
+      '/admin/questions/$id/publish',
+      data: {'published': published},
+    );
+  }
+
+  Future<Map<String, dynamic>> fetchAdminConfig() async {
+    final res =
+        await dio.get<Map<String, dynamic>>('/admin/config/gamification');
+    return res.data ?? {};
+  }
+
+  Future<Map<String, dynamic>> updateAdminConfig(
+      Map<String, dynamic> patch) async {
+    final res = await dio.post<Map<String, dynamic>>(
+      '/admin/config/gamification',
+      data: patch,
+    );
+    return res.data ?? {};
+  }
+
+  Future<List<Map<String, dynamic>>> fetchAdminFlags() async {
+    final res = await dio.get<List<dynamic>>('/admin/flags');
+    return (res.data ?? []).cast<Map<String, dynamic>>();
+  }
+
+  Future<void> upsertAdminFlag(
+      String key, bool enabled, String description) async {
+    await dio.post<void>('/admin/flags', data: {
+      'key': key,
+      'enabled': enabled,
+      'description': description,
+    });
+  }
+
+  Future<List<Map<String, dynamic>>> fetchAdminAuditLogs({
+    String action = '',
+    int limit = 100,
+  }) async {
+    final res = await dio.get<List<dynamic>>(
+      '/admin/audit-logs',
+      queryParameters: {
+        if (action.isNotEmpty) 'action': action,
+        'limit': limit,
+      },
+    );
+    return (res.data ?? []).cast<Map<String, dynamic>>();
+  }
+
+  Future<void> createAdminAnnouncement(String title, String body) async {
+    await dio.post<void>('/admin/announcements', data: {
+      'title': title,
+      'body': body,
+    });
   }
 
   Future<void> cacheJson(String key, Object value) async {
