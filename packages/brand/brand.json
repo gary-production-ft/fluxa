@@ -1,0 +1,37 @@
+{
+  "name": "Fluxa",
+  "tagline": "Learn. Code. Compete.",
+  "storeSubtitle": "Learn Flutter & Dart",
+  "supportEmail": "support@fluxa.dev",
+  "domain": "fluxa.dev",
+  "bundleId": {
+    "android": "dev.fluxa.app",
+    "ios": "dev.fluxa.app",
+    "webAdminSubdomain": "admin.fluxa.dev"
+  },
+  "colors": {
+    "bgMain": "#080B16",
+    "bgSecondary": "#11172A",
+    "bgCode": "#0B1020",
+    "accentPrimary": "#8B5CF6",
+    "accentSecondary": "#22D3EE",
+    "statusSuccess": "#34D399",
+    "statusGold": "#FBBF24",
+    "statusError": "#FB7185",
+    "textMain": "#F8FAFC",
+    "textMuted": "#94A3B8"
+  },
+  "typography": {
+    "display": "Space Grotesk",
+    "ui": "Inter",
+    "mono": "JetBrains Mono"
+  },
+  "mascot": {
+    "name": "Flux",
+    "species": "Glowing Arena Sprite"
+  },
+  "store": {
+    "shortDescription": "Master Flutter & Dart through interactive lessons, coding challenges, and boss battles.",
+    "fullDescription": "Fluxa turns learning Flutter & Dart into an interactive developer arena. Practice with adaptive questions, run Dart code safely, build daily streaks with Flux, and challenge Boss Gates."
+  }
+}

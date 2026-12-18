@@ -1,8 +1,12 @@
-.PHONY: bootstrap up down seed test-all load-test build-android build-ios build-web contracts
+.PHONY: bootstrap brand up down seed test-all load-test build-android build-ios build-web contracts
 
 bootstrap:
 	bash scripts/bootstrap.sh
 	node scripts/generate-contracts.mjs
+	node scripts/generate-brand.mjs
+
+brand:
+	node scripts/generate-brand.mjs
 
 up:
 	docker compose up -d --build

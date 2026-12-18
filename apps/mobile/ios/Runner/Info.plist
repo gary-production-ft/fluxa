@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Flutter Arena</string>
+	<string>Fluxa</string>
 	<key>MinimumOSVersion</key>
 	<string>15.0</string>
 	<key>CFBundleURLTypes</key>
@@ -13,7 +13,7 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>flutterarena</string>
+				<string>fluxa</string>
 			</array>
 		</dict>
 	</array>

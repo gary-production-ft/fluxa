@@ -20,8 +20,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.flutterarena.flutter_arena_app"
-        minSdk = flutter.minSdkVersion
+        applicationId = "dev.fluxa.app"
+        minSdk = 23
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -32,16 +32,16 @@ android {
         create("dev") {
             dimension = "env"
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "Flutter Arena Dev")
+            resValue("string", "app_name", "Fluxa Dev")
         }
         create("staging") {
             dimension = "env"
             applicationIdSuffix = ".staging"
-            resValue("string", "app_name", "Flutter Arena Staging")
+            resValue("string", "app_name", "Fluxa Staging")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "Flutter Arena")
+            resValue("string", "app_name", "Fluxa")
         }
     }
 

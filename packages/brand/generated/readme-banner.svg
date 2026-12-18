@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#080B16"/>
+      <stop offset="60%" stop-color="#11172A"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="300" rx="24" fill="url(#bgGrad)"/>
+  <path d="M140 58 L216 102 L216 198 L140 242 L64 198 L64 102 Z" fill="#11172A" stroke="#22D3EE" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M116 104 H172 L162 122 H134 V140 H158 L148 158 H134 V194 H116 Z" fill="#F8FAFC"/>
+  <circle cx="176" cy="108" r="7" fill="#FBBF24"/>
+  <text x="260" y="142" font-family="Space Grotesk, sans-serif" font-size="68" font-weight="800" fill="#F8FAFC">Fluxa</text>
+  <text x="260" y="186" font-family="Inter, sans-serif" font-size="24" font-weight="600" fill="#22D3EE">Learn. Code. Compete.  •  Learn Flutter & Dart</text>
+</svg>

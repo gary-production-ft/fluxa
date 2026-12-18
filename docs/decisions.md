@@ -27,3 +27,19 @@
 ## ADR-007: Offline-First Mobile Storage with JSON/SQLite Queue
 - **Decision:** Use `sqflite` / `path_provider` (with web-safe `SharedPreferences` fallback) behind an `OfflineStore` repository in `/apps/mobile` to cache lessons/questions and queue offline submissions for idempotent sync.
 - **Rationale:** Works reliably across Android, iOS, and Flutter Web without native FFI build issues while guaranteeing zero lost attempts offline.
+
+## ADR-008: Working Brand "Fluxa" & Trademark Isolation
+- **Decision:** Adopt "Fluxa" (tagline: "Learn. Code. Compete.", subtitle: "Learn Flutter & Dart") in `/packages/brand/brand.json` and update package/bundle IDs to `dev.fluxa.app` (with `Widgetly` and `Kodaro` documented as fallbacks in `/docs/brand.md`).
+- **Rationale:** Avoids Google trademark conflicts ("Flutter"/"Dart") in app names, logos, and store IDs while keeping all brand metadata in a single JSON source of truth.
+
+## ADR-009: Physics-Based Motion System & Runtime Effects Tiers
+- **Decision:** Centralize all animations in `/apps/mobile/lib/core/motion/` using `SpringDescription` physics tokens (`bouncy`, `snappy`, `gentle`, `wobbly`, `heavy`) and 4 adaptive tiers (`full`, `balanced`, `lite`, `reduced`).
+- **Rationale:** Guarantees a cohesive bouncy feel at 60 fps on mid-range Android devices by stepping down a tier if >5% of frames exceed the 16.6ms budget over 10s, and honoring OS reduce-motion.
+
+## ADR-010: Bundled Fonts & Procedural CC0-Equivalent Sound Synthesis
+- **Decision:** Bundle open-licensed fonts locally (or system-safe fallback without runtime font network calls) and generate short `.wav` SFX procedurally via `scripts/generate-brand.mjs` into `apps/mobile/assets/audio/`.
+- **Rationale:** Zero external asset/API dependencies, deterministic offline startup, and clean licensing documented in `/docs/licenses.md`.
+
+## ADR-011: Separate Admin Flutter Web Entrypoint & 5-Role RBAC
+- **Decision:** Build the admin dashboard at `apps/mobile/lib/admin/main_admin.dart` with its own web build target, mandatory TOTP 2FA, 30-min idle timeout, and 5 RBAC roles (`super_admin`, `content_admin`, `moderator`, `support`, `analyst`).
+- **Rationale:** Keeps admin code completely out of student mobile binaries while enforcing strict least-privilege security and audit logging.
