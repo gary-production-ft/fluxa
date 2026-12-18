@@ -15,4 +15,7 @@
 - **Flutter Web (Student App):** `apps/mobile/build/web` (compiled with `--release`).
 - **Flutter Web (Admin Studio):** `apps/mobile/build/web-admin` (separate bundle, zero admin code in student mobile binary).
 - **Android Prod APK (`dev.fluxa.app`):** Built via `flutter build apk --release --flavor prod` with R8/ProGuard shrinking enabled.
-- **Physical Device / Profile Frame-Timing Caveat:** Detailed DevTools timeline profiling on a physical mid-range Android device in `--profile` mode should be captured during QA; automated widget frame tests and APK cold-start checks (`adb shell am start -W`) are recorded in the final report when a device is attached.
+- **Physical Device Cold-Start Measurement (`V2144`, `13942390790008N`, Android 15 API 35):**
+  - `adb shell am start -W dev.fluxa.app/dev.flutterarena.flutter_arena_app.MainActivity`
+  - `LaunchState: COLD`, `TotalTime: 637 ms`, `WaitTime: 653 ms` (passes `< 2.5 s` cold-start budget).
+  - Zero `AndroidRuntime:E` or `flutter:E` errors in `logcat`.

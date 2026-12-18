@@ -76,8 +76,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final user = ref.watch(userProvider);
+    final missions = ref.watch(missionsProvider);
     final queued = ref.watch(queuedCountProvider);
     final xpRatio = user.xp / user.xpToNextLevel;
+    const weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -201,6 +203,96 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(7, (idx) {
+                    final active = idx < user.streakDays.clamp(0, 7);
+                    return Column(
+                      children: [
+                        Container(
+                          width: 30,
+                          height: 30,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: active
+                                ? ArenaColors.statusGold.withValues(alpha: 0.2)
+                                : Colors.white.withValues(alpha: 0.05),
+                            border: Border.all(
+                              color: active
+                                  ? ArenaColors.statusGold
+                                  : Colors.white.withValues(alpha: 0.12),
+                            ),
+                          ),
+                          child: Icon(
+                            active ? Icons.check : Icons.circle,
+                            size: active ? 15 : 6,
+                            color: active
+                                ? ArenaColors.statusGold
+                                : ArenaColors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          weekDays[idx],
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: ArenaColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    );
+                  }),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          SolidSurface(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'DAILY MISSIONS',
+                  style: const TextStyle(
+                    color: ArenaColors.accentSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                for (final m in missions) ...[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          m.title,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      Text(
+                        '+${m.xpReward} XP',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: m.completed
+                              ? ArenaColors.statusSuccess
+                              : ArenaColors.statusGold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  JellyProgressBar(
+                    value: m.progress / m.target,
+                    color: m.completed
+                        ? ArenaColors.statusSuccess
+                        : ArenaColors.accentSecondary,
+                  ),
+                  const SizedBox(height: 10),
+                ],
               ],
             ),
           ),

@@ -71,8 +71,11 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final questions = ref.watch(seedQuestionsProvider);
-    final q = questions[_index];
+    final allQuestions = ref.watch(seedQuestionsProvider);
+    final topicMatches =
+        allQuestions.where((q) => q.topicId == widget.topicId).toList();
+    final questions = topicMatches.isNotEmpty ? topicMatches : allQuestions;
+    final q = questions[_index % questions.length];
     final multiplier = _combo >= 4 ? '2.0x' : _combo >= 2 ? '1.5x' : '1.0x';
 
     return Scaffold(
