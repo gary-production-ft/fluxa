@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/brand/flux_mascot.dart';
+import '../../core/motion/effects_tier.dart';
+import '../../core/motion/motion_primitives.dart';
 import '../../core/network/api_repository.dart';
 import '../../core/theme/arena_theme.dart';
 import '../../core/widgets/arena_widgets.dart';
@@ -22,6 +25,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   bool _isCorrect = false;
   String _explanation = '';
   bool _queuedOffline = false;
+  int _combo = 0;
 
   Future<void> _submit(ArenaQuestion q) async {
     if (_selected == null) return;
@@ -30,8 +34,13 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
         .submitAnswerWithOfflineQueue(question: q, selectedIndex: _selected!);
 
     if (res.isCorrect) {
+      _combo += 1;
+      final fx = _combo >= 3 ? SoundEffect.combo : SoundEffect.correct;
+      ref.read(effectsProvider.notifier).playSound(fx);
       ref.read(userProvider.notifier).addXp(res.xpEarned);
     } else {
+      _combo = 0;
+      ref.read(effectsProvider.notifier).playSound(SoundEffect.wrong);
       final list = ref.read(mistakesProvider);
       ref.read(mistakesProvider.notifier).state = [
         MistakeRecord(
@@ -64,96 +73,170 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     final l10n = AppLocalizations.of(context)!;
     final questions = ref.watch(seedQuestionsProvider);
     final q = questions[_index];
+    final multiplier = _combo >= 4 ? '2.0x' : _combo >= 2 ? '1.5x' : '1.0x';
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: ArenaColors.bgMain,
         title: Text('${l10n.practiceArena} (${_index + 1}/${questions.length})'),
+        actions: [
+          if (_combo > 0)
+            Padding(
+              padding: const EdgeInsets.only(right: 14),
+              child: Center(
+                child: PopIn(
+                  child: StatPill(
+                    icon: Icons.bolt,
+                    label: '$_combo Combo ($multiplier)',
+                    color: ArenaColors.statusGold,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          ArenaProgressBar(
+          JellyProgressBar(
             value: (_index + 1) / questions.length,
             label: q.difficulty.toUpperCase(),
           ),
           const SizedBox(height: 16),
-          SolidSurface(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(q.prompt, style: Theme.of(context).textTheme.titleLarge),
-                if (q.code != null) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: ArenaColors.bgCode,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      q.code!,
-                      style: const TextStyle(fontFamily: 'monospace'),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                ...List.generate(q.options.length, (i) {
-                  final isSel = _selected == i;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          alignment: AlignmentDirectional.centerStart,
-                          backgroundColor: isSel
-                              ? ArenaColors.accentPrimary.withValues(alpha: 0.2)
-                              : null,
+          ShakeNo(
+            trigger: _checked && !_isCorrect,
+            child: SolidSurface(
+              borderColor: _checked
+                  ? (_isCorrect
+                      ? ArenaColors.statusSuccess
+                      : ArenaColors.statusError)
+                  : null,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          q.prompt,
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
-                        onPressed:
-                            _checked ? null : () => setState(() => _selected = i),
-                        child: Text(q.options[i]),
+                      ),
+                      FluxMascot(
+                        state: !_checked
+                            ? FluxState.think
+                            : _isCorrect
+                                ? FluxState.cheer
+                                : FluxState.encourage,
+                        size: 48,
+                      ),
+                    ],
+                  ),
+                  if (q.code != null) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: ArenaColors.bgCode,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        q.code!,
+                        style: const TextStyle(fontFamily: 'monospace'),
                       ),
                     ),
-                  );
-                }),
-                if (_checked) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: (_isCorrect
-                              ? ArenaColors.statusSuccess
-                              : ArenaColors.statusError)
-                          .withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _isCorrect
-                              ? l10n.correctFeedback(q.xpValue)
-                              : l10n.incorrectFeedback,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        if (_queuedOffline)
-                          Text(
-                            l10n.offlineBanner,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: ArenaColors.statusGold,
+                  ],
+                  const SizedBox(height: 16),
+                  ...List.generate(q.options.length, (i) {
+                    final isSel = _selected == i;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: BouncyTap(
+                        semanticLabel: q.options[i],
+                        onTap: _checked
+                            ? null
+                            : () => setState(() => _selected = i),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 14,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isSel
+                                ? ArenaColors.accentPrimary
+                                    .withValues(alpha: 0.22)
+                                : ArenaColors.bgCode,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isSel
+                                  ? ArenaColors.accentPrimary
+                                  : Colors.white.withValues(alpha: 0.12),
                             ),
                           ),
-                        const SizedBox(height: 6),
-                        Text(_explanation),
-                      ],
+                          child: Text(q.options[i]),
+                        ),
+                      ),
+                    );
+                  }),
+                  if (_checked) ...[
+                    const SizedBox(height: 12),
+                    PopIn(
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: (_isCorrect
+                                  ? ArenaColors.statusSuccess
+                                  : ArenaColors.statusError)
+                              .withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  _isCorrect
+                                      ? l10n.correctFeedback(q.xpValue)
+                                      : 'Close! Here is the trick:',
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w700),
+                                ),
+                                if (_isCorrect) FloatingXP(xp: q.xpValue),
+                              ],
+                            ),
+                            if (!_isCorrect)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Chip(
+                                  label: Text(l10n.incorrectFeedback),
+                                  avatar: const Icon(
+                                    Icons.bookmark_added,
+                                    size: 16,
+                                    color: ArenaColors.statusGold,
+                                  ),
+                                ),
+                              ),
+                            if (_queuedOffline)
+                              Text(
+                                l10n.offlineBanner,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: ArenaColors.statusGold,
+                                ),
+                              ),
+                            const SizedBox(height: 6),
+                            Text(_explanation),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           const SizedBox(height: 18),
