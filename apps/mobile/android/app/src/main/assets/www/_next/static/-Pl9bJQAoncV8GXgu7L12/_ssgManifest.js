@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002Fboss\u002F[battleId]","\u002Flearn\u002F[topicId]","\u002Fpractice\u002F[topicId]","\u002Fresults\u002F[topicId]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()

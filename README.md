@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FLUTTER ARENA — Learn. Code. Compete.
 
-## Getting Started
+Full-stack gamified Dart & Flutter learning platform (Phase 1 Next.js Frontend + Phase 2 NestJS/PostgreSQL/Dart Runner Backend).
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Architecture
+
+```mermaid
+flowchart LR
+  FE["Next.js 16 Frontend (HttpApiClient / MockApiClient)"] -->|REST + JWT Bearer| API["NestJS API (:4000/api)"]
+  API -->|Prisma ORM| DB[("PostgreSQL 16")]
+  API -->|Internal runner-net HTTP| RUNNER["Isolated Dart Code-Runner (:4001)"]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Frontend (`src/`)**: Next.js App Router, TypeScript strict, Tailwind CSS, Framer Motion, Monaco Editor, Zustand, Zod.
+- **Backend (`apps/api/`)**: NestJS REST API, Prisma + PostgreSQL, Argon2 password hashing, JWT access + refresh token rotation, Helmet, CORS allow-list, Throttler rate limiting, Swagger OpenAPI docs.
+- **Code Runner (`services/code-runner/`)**: Isolated Dart SDK container on an internal-only Docker network (`runner-net`), `read_only` root filesystem, `non-root` user (`1001:1001`), CPU/memory/PID limits, 5s execution timeout, and concurrency queue.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Quick Start
 
-## Learn More
+### 1. Full Stack with Docker Compose (Recommended)
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+cp .env.example .env
+docker compose up --build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **API:** `http://localhost:4000/api`
+- **Swagger / OpenAPI Docs:** `http://localhost:4000/api/docs`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 2. Frontend (Mock or Connected to API)
 
-## Deploy on Vercel
+```bash
+npm install
+# Set NEXT_PUBLIC_API_MODE=http in .env.local to talk to NestJS API
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Open [http://localhost:3000](http://localhost:3000).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Demo seeded accounts (`apps/api/prisma/seed.ts`):
+- **Student:** `aria@flutterarena.dev` / `ArenaPass123!`
+- **Admin:** `admin@flutterarena.dev` / `AdminPass123!`
+
+---
+
+## Environment Variables
+
+See [`.env.example`](.env.example):
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_API_MODE` | `mock` | `mock` (`MockApiClient`) or `http` (`HttpApiClient`) |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:4000/api` | NestJS API base URL |
+| `DATABASE_URL` | `postgresql://...` | PostgreSQL connection string |
+| `JWT_ACCESS_SECRET` | — | Access token signing secret |
+| `JWT_REFRESH_SECRET` | — | Refresh token signing secret |
+| `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated allowed origins |
+| `CODE_RUNNER_URL` | `http://localhost:4001` | Isolated Dart code-runner URL |
+| `SCORE_WEIGHT_*` | `0.35 / 0.25 / 0.20 / 0.20` | Configurable leaderboard composite weights |
+
+---
+
+## Quality & Verification Commands
+
+```bash
+# Frontend
+npm run typecheck
+npm run lint
+npm run build
+
+# Backend (apps/api)
+cd apps/api
+npm run typecheck
+npm test
+npm run test:e2e
+npm run build
+```
+
+Docs:
+- [Design Specification](docs/design-spec.md)
+- [Scoring, Mastery & Spaced Repetition Formulas](docs/scoring.md)
+
+---
+
+## Known Gaps & Phase 3 Roadmap
+
+- **Docker Execution in Current Environment:** Docker Engine was not installed on this Windows host, so `docker compose up` and live PostgreSQL/Dart container execution were not run locally; API e2e tests verified the NestJS pipeline against a mocked `PrismaService`.
+- **Phase 3 (AI Assistant, Tournaments, WebSockets, Certificates):**
+  - **AI Mentor & Question Gen:** Streaming LLM hints/code reviews with token quotas.
+  - **Real-Time Tournaments & WebSockets:** Redis pub/sub + Socket.IO gateway for live head-to-head arenas and instant leaderboard pushes.
+  - **Verifiable Certificates:** Signed PDF/PNG certificate generation upon completing Level Boss Gates.

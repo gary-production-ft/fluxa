@@ -1,0 +1,46 @@
+{
+  "@@locale": "en",
+  "appTitle": "FLUTTER ARENA",
+  "tagline": "Learn. Code. Compete.",
+  "navDashboard": "Dashboard",
+  "navRoadmap": "Roadmap",
+  "navPlayground": "Playground",
+  "navCompete": "Compete",
+  "navProfile": "Profile",
+  "signIn": "Sign In",
+  "signUp": "Sign Up",
+  "enterArena": "Enter Arena",
+  "offlineBanner": "Offline Mode — Attempts queued for sync",
+  "syncNow": "Sync Now",
+  "streakDays": "{count, plural, =1{1 day streak} other{{count} days streak}}",
+  "@streakDays": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "xpLabel": "{xp} XP",
+  "@xpLabel": {
+    "placeholders": {
+      "xp": { "type": "int" }
+    }
+  },
+  "nextTask": "Next Recommended Task",
+  "startLesson": "Start Lesson",
+  "practiceArena": "Practice Arena",
+  "bossBattle": "Boss Battle",
+  "mistakeNotebook": "Mistake Notebook",
+  "revisionMode": "Revision Mode",
+  "language": "Language",
+  "exportData": "Export My Data (GDPR)",
+  "deleteAccount": "Delete Account",
+  "checkAnswer": "Check Answer",
+  "nextQuestion": "Next Question",
+  "runCode": "Run Dart Code",
+  "correctFeedback": "Correct! +{xp} XP",
+  "@correctFeedback": {
+    "placeholders": {
+      "xp": { "type": "int" }
+    }
+  },
+  "incorrectFeedback": "Saved to Mistake Notebook"
+}
