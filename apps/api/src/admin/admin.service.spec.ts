@@ -1,6 +1,8 @@
-import { validateQuestionAnswerKey } from "./admin.service";
+import { AdminService, validateQuestionAnswerKey } from "./admin.service";
+import type { PrismaService } from "../prisma/prisma.service";
+import type { RedisService } from "../redis/redis.service";
 
-describe("Admin Question Validation", () => {
+describe("Admin Question Validation & Audit Completeness", () => {
   it("rejects MCQ with invalid correctIndex", () => {
     const err = validateQuestionAnswerKey(
       "mcq",
@@ -21,5 +23,45 @@ describe("Admin Question Validation", () => {
         { blanks: [{ id: "b1", acceptedAnswers: ["const"] }] }
       )
     ).toBeNull();
+  });
+
+  it("emits an immutable AuditLog on every mutating admin action", async () => {
+    const auditLogCreate = jest.fn(async ({ data }: { data: Record<string, unknown> }) => data);
+    const mockPrisma = {
+      auditLog: { create: auditLogCreate },
+      level: { upsert: jest.fn(async () => ({ id: "lvl-1" })) },
+      question: {
+        findUnique: jest.fn(async () => ({
+          id: "q-1",
+          type: "mcq",
+          payloadJson: { options: ["A", "B"] },
+          answerKeyJson: { correctIndex: 0 },
+        })),
+        update: jest.fn(async () => ({ id: "q-1", published: true })),
+      },
+      xpEvent: { create: jest.fn(async () => ({})) },
+      user: { update: jest.fn(async () => ({ id: "u-1", totalXp: 150 })) },
+      featureFlag: { upsert: jest.fn(async () => ({ key: "beta", enabled: true })) },
+      $transaction: jest.fn(async (ops: Promise<unknown>[]) => Promise.all(ops)),
+    } as unknown as PrismaService;
+
+    const mockRedis = {
+      incrVersion: jest.fn(async () => 2),
+      isHealthy: jest.fn(() => true),
+    } as unknown as RedisService;
+
+    const svc = new AdminService(mockPrisma, mockRedis);
+    await svc.upsertLevel("adm-1", {
+      id: "lvl-1",
+      levelNumber: 1,
+      title: "Dart",
+      subtitle: "Core",
+      badgeName: "Tactician",
+    });
+    await svc.setQuestionPublished("adm-1", "q-1", true);
+    await svc.adjustUserXp("adm-1", "u-1", 50, "Competition bonus");
+    await svc.upsertFeatureFlag("adm-1", "beta", true, "Beta");
+
+    expect(auditLogCreate).toHaveBeenCalledTimes(4);
   });
 });

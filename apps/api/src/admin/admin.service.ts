@@ -6,6 +6,7 @@ import {
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { PrismaService } from "../prisma/prisma.service";
+import { RedisService } from "../redis/redis.service";
 
 const QuestionUpsertSchema = z.object({
   id: z.string().min(1).optional(),
@@ -30,6 +31,7 @@ const QuestionUpsertSchema = z.object({
   explanation: z.string().min(1),
   xpValue: z.number().int().positive().default(25),
   published: z.boolean().default(false),
+  status: z.enum(["draft", "in_review", "published"]).optional(),
 });
 
 export function validateQuestionAnswerKey(
@@ -87,7 +89,28 @@ export function validateQuestionAnswerKey(
 
 @Injectable()
 export class AdminService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private redis: RedisService
+  ) {}
+
+  async recordAudit(
+    actorId: string,
+    action: string,
+    targetType: string,
+    targetId: string,
+    metaJson?: Record<string, unknown>
+  ) {
+    return this.prisma.auditLog.create({
+      data: {
+        actorId,
+        action,
+        targetType,
+        targetId,
+        metaJson: (metaJson ?? {}) as Prisma.InputJsonValue,
+      },
+    });
+  }
 
   async listLevels() {
     return this.prisma.level.findMany({
@@ -101,53 +124,71 @@ export class AdminService {
     });
   }
 
-  async upsertLevel(data: {
-    id: string;
-    levelNumber: number;
-    title: string;
-    subtitle: string;
-    badgeName: string;
-    published?: boolean;
-  }) {
-    return this.prisma.level.upsert({
+  async upsertLevel(
+    actorId: string,
+    data: {
+      id: string;
+      levelNumber: number;
+      title: string;
+      subtitle: string;
+      badgeName: string;
+      published?: boolean;
+    }
+  ) {
+    const res = await this.prisma.level.upsert({
       where: { id: data.id },
       update: data,
       create: data,
     });
+    await this.recordAudit(actorId, "UPSERT_LEVEL", "Level", res.id);
+    await this.redis.incrVersion("roadmap");
+    return res;
   }
 
-  async upsertChapter(data: {
-    id: string;
-    levelId: string;
-    levelNumber: number;
-    title: string;
-    orderIndex?: number;
-    published?: boolean;
-  }) {
-    return this.prisma.chapter.upsert({
+  async upsertChapter(
+    actorId: string,
+    data: {
+      id: string;
+      levelId: string;
+      levelNumber: number;
+      title: string;
+      orderIndex?: number;
+      published?: boolean;
+    }
+  ) {
+    const res = await this.prisma.chapter.upsert({
       where: { id: data.id },
       update: data,
       create: data,
     });
+    await this.recordAudit(actorId, "UPSERT_CHAPTER", "Chapter", res.id);
+    await this.redis.incrVersion("roadmap");
+    return res;
   }
 
-  async upsertTopic(data: {
-    id: string;
-    chapterId: string;
-    levelNumber: number;
-    title: string;
-    description: string;
-    estimatedMinutes?: number;
-    xpReward?: number;
-    prerequisites?: string[];
-    orderIndex?: number;
-    published?: boolean;
-  }) {
-    return this.prisma.topic.upsert({
+  async upsertTopic(
+    actorId: string,
+    data: {
+      id: string;
+      chapterId: string;
+      levelNumber: number;
+      title: string;
+      description: string;
+      estimatedMinutes?: number;
+      xpReward?: number;
+      prerequisites?: string[];
+      orderIndex?: number;
+      published?: boolean;
+    }
+  ) {
+    const res = await this.prisma.topic.upsert({
       where: { id: data.id },
       update: data,
       create: data,
     });
+    await this.recordAudit(actorId, "UPSERT_TOPIC", "Topic", res.id);
+    await this.redis.incrVersion("roadmap");
+    return res;
   }
 
   async listLessons() {
@@ -167,21 +208,27 @@ export class AdminService {
     }));
   }
 
-  async upsertLesson(data: {
-    topicId: string;
-    title: string;
-    subtitle: string;
-    estimatedMinutes?: number;
-    xpReward?: number;
-    sectionsJson: Prisma.InputJsonValue;
-    predictJson: Prisma.InputJsonValue;
-    published?: boolean;
-  }) {
-    return this.prisma.lesson.upsert({
+  async upsertLesson(
+    actorId: string,
+    data: {
+      topicId: string;
+      title: string;
+      subtitle: string;
+      estimatedMinutes?: number;
+      xpReward?: number;
+      sectionsJson: Prisma.InputJsonValue;
+      predictJson: Prisma.InputJsonValue;
+      published?: boolean;
+    }
+  ) {
+    const res = await this.prisma.lesson.upsert({
       where: { topicId: data.topicId },
       update: data,
       create: data,
     });
+    await this.recordAudit(actorId, "UPSERT_LESSON", "Lesson", res.id);
+    await this.redis.incrVersion("roadmap");
+    return res;
   }
 
   async listQuestions() {
@@ -199,12 +246,14 @@ export class AdminService {
       explanation: q.explanation,
       xpValue: q.xpValue,
       published: q.published,
+      status: q.status,
+      flaggedCount: q.flaggedCount,
       ...(q.payloadJson as Record<string, unknown>),
       ...(q.answerKeyJson as Record<string, unknown>),
     }));
   }
 
-  async upsertQuestion(raw: unknown) {
+  async upsertQuestion(actorId: string, raw: unknown) {
     const parsed = QuestionUpsertSchema.safeParse(raw);
     if (!parsed.success) {
       throw new BadRequestException(parsed.error.flatten());
@@ -220,7 +269,8 @@ export class AdminService {
     }
 
     const id = q.id ?? `q-admin-${Date.now()}`;
-    return this.prisma.question.upsert({
+    const status = q.status ?? (q.published ? "published" : "draft");
+    const saved = await this.prisma.question.upsert({
       where: { id },
       update: {
         topicId: q.topicId,
@@ -234,6 +284,7 @@ export class AdminService {
         explanation: q.explanation,
         xpValue: q.xpValue,
         published: q.published,
+        status,
       },
       create: {
         id,
@@ -248,11 +299,34 @@ export class AdminService {
         explanation: q.explanation,
         xpValue: q.xpValue,
         published: q.published,
+        status,
       },
     });
+
+    const latestVer = await this.prisma.questionVersion.count({
+      where: { questionId: saved.id },
+    });
+    await this.prisma.questionVersion.create({
+      data: {
+        questionId: saved.id,
+        version: latestVer + 1,
+        snapshot: saved as unknown as Prisma.InputJsonValue,
+        editedBy: actorId,
+      },
+    });
+
+    await this.recordAudit(actorId, "UPSERT_QUESTION", "Question", saved.id, {
+      status,
+    });
+    await this.redis.incrVersion("roadmap");
+    return saved;
   }
 
-  async setQuestionPublished(id: string, published: boolean) {
+  async setQuestionPublished(
+    actorId: string,
+    id: string,
+    published: boolean
+  ) {
     const q = await this.prisma.question.findUnique({ where: { id } });
     if (!q) throw new NotFoundException("Question not found");
 
@@ -267,22 +341,213 @@ export class AdminService {
       }
     }
 
-    return this.prisma.question.update({
+    const updated = await this.prisma.question.update({
       where: { id },
-      data: { published },
+      data: { published, status: published ? "published" : "draft" },
     });
+    await this.recordAudit(
+      actorId,
+      published ? "PUBLISH_QUESTION" : "UNPUBLISH_QUESTION",
+      "Question",
+      id
+    );
+    await this.redis.incrVersion("roadmap");
+    return updated;
   }
 
-  async bulkImportQuestions(items: unknown[]) {
+  async bulkImportQuestions(actorId: string, items: unknown[]) {
     if (!Array.isArray(items) || items.length === 0) {
       throw new BadRequestException("Provide a non-empty array of questions");
     }
 
     const results = [];
     for (const item of items) {
-      const saved = await this.upsertQuestion(item);
+      const saved = await this.upsertQuestion(actorId, item);
       results.push(saved.id);
     }
+    await this.recordAudit(actorId, "BULK_IMPORT", "Question", "batch", {
+      count: results.length,
+    });
     return { imported: results.length, ids: results };
+  }
+
+  async listUsers(query = "") {
+    return this.prisma.user.findMany({
+      where: query
+        ? {
+            OR: [
+              { email: { contains: query, mode: "insensitive" } },
+              { name: { contains: query, mode: "insensitive" } },
+            ],
+          }
+        : undefined,
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        handle: true,
+        role: true,
+        level: true,
+        totalXp: true,
+        suspended: true,
+        createdAt: true,
+      },
+      take: 50,
+      orderBy: { createdAt: "desc" },
+    });
+  }
+
+  async adjustUserXp(
+    actorId: string,
+    targetUserId: string,
+    delta: number,
+    reason: string
+  ) {
+    if (!reason || reason.trim().length < 3) {
+      throw new BadRequestException("Mandatory reason required for XP adjustment");
+    }
+    const updated = await this.prisma.$transaction([
+      this.prisma.xpEvent.create({
+        data: {
+          userId: targetUserId,
+          amount: delta,
+          category: "admin_adjustment",
+          label: `Admin XP Adjustment: ${reason.trim()}`,
+          refId: actorId,
+        },
+      }),
+      this.prisma.user.update({
+        where: { id: targetUserId },
+        data: { totalXp: { increment: delta } },
+      }),
+    ]);
+    await this.recordAudit(actorId, "ADJUST_XP", "User", targetUserId, {
+      delta,
+      reason,
+    });
+    return updated[1];
+  }
+
+  async setUserSuspended(
+    actorId: string,
+    targetUserId: string,
+    suspended: boolean
+  ) {
+    const user = await this.prisma.user.update({
+      where: { id: targetUserId },
+      data: { suspended },
+    });
+    await this.recordAudit(
+      actorId,
+      suspended ? "SUSPEND_USER" : "UNSUSPEND_USER",
+      "User",
+      targetUserId
+    );
+    return user;
+  }
+
+  async getAnalyticsOverview() {
+    const [totalUsers, totalAttempts, correctAttempts, bossAttempts, bossPassed] =
+      await Promise.all([
+        this.prisma.user.count(),
+        this.prisma.questionAttempt.count(),
+        this.prisma.questionAttempt.count({ where: { isCorrect: true } }),
+        this.prisma.bossAttempt.count(),
+        this.prisma.bossAttempt.count({ where: { status: "passed" } }),
+      ]);
+
+    return {
+      totalUsers,
+      totalAttempts,
+      averageAccuracyPercent:
+        totalAttempts > 0 ? Math.round((correctAttempts / totalAttempts) * 100) : 0,
+      bossPassRatePercent:
+        bossAttempts > 0 ? Math.round((bossPassed / bossAttempts) * 100) : 0,
+      redisHealthy: this.redis.isHealthy(),
+    };
+  }
+
+  async getGamificationConfig() {
+    return this.prisma.gamificationConfig.upsert({
+      where: { id: "default" },
+      update: {},
+      create: { id: "default" },
+    });
+  }
+
+  async updateGamificationConfig(
+    actorId: string,
+    patch: {
+      baseLevelXp?: number;
+      streakFreezeMax?: number;
+      weightCorrect?: number;
+      weightDiff?: number;
+      weightConsist?: number;
+      weightPractical?: number;
+    }
+  ) {
+    const saved = await this.prisma.gamificationConfig.upsert({
+      where: { id: "default" },
+      update: { ...patch, version: { increment: 1 } },
+      create: { id: "default", ...patch },
+    });
+    await this.recordAudit(
+      actorId,
+      "UPDATE_GAMIFICATION_CONFIG",
+      "GamificationConfig",
+      "default",
+      patch
+    );
+    await this.redis.incrVersion("gamification");
+    return saved;
+  }
+
+  async listFeatureFlags() {
+    return this.prisma.featureFlag.findMany({ orderBy: { key: "asc" } });
+  }
+
+  async upsertFeatureFlag(
+    actorId: string,
+    key: string,
+    enabled: boolean,
+    description = ""
+  ) {
+    const flag = await this.prisma.featureFlag.upsert({
+      where: { key },
+      update: { enabled, ...(description ? { description } : {}) },
+      create: { key, enabled, description },
+    });
+    await this.recordAudit(actorId, "UPSERT_FLAG", "FeatureFlag", key, {
+      enabled,
+    });
+    return flag;
+  }
+
+  async createAnnouncement(actorId: string, title: string, body: string) {
+    const ann = await this.prisma.announcement.create({
+      data: { title, body, createdBy: actorId },
+    });
+    await this.recordAudit(actorId, "CREATE_ANNOUNCEMENT", "Announcement", ann.id);
+    return ann;
+  }
+
+  async removeLeaderboardEntry(actorId: string, targetUserId: string) {
+    await this.prisma.leaderboardSnapshot.deleteMany({
+      where: { userId: targetUserId },
+    });
+    await this.recordAudit(
+      actorId,
+      "MOD_REMOVE_LEADERBOARD",
+      "User",
+      targetUserId
+    );
+    return { removed: true };
+  }
+
+  async listAuditLogs() {
+    return this.prisma.auditLog.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    });
   }
 }
