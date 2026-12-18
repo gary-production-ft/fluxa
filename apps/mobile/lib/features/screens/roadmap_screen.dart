@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/brand/brand_voice.dart';
 import '../../core/motion/motion_primitives.dart';
 import '../../core/theme/arena_theme.dart';
 import '../../core/widgets/arena_widgets.dart';
@@ -54,7 +55,10 @@ class RoadmapScreen extends ConsumerWidget {
                         backgroundColor: unlocked
                             ? ArenaColors.accentPrimary
                             : Colors.white10,
-                        child: Text('L${lvl['levelNumber']}'),
+                        child: Text(
+                          'L${lvl['levelNumber']}',
+                          style: ArenaTypography.metricSmall,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -62,12 +66,12 @@ class RoadmapScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Level ${lvl['levelNumber']}: ${lvl['title']}',
-                              style: Theme.of(context).textTheme.titleLarge,
+                              'Level ${lvl['levelNumber']} · ${lvl['title']}',
+                              style: ArenaTypography.headingSecondary,
                             ),
                             Text(
                               lvl['subtitle'] as String? ?? '',
-                              style: Theme.of(context).textTheme.bodyMedium,
+                              style: ArenaTypography.bodySecondary,
                             ),
                           ],
                         ),
@@ -95,7 +99,7 @@ class RoadmapScreen extends ConsumerWidget {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                       content: Text(
-                                        'Complete previous level Boss Gate to unlock.',
+                                        BrandVoice.roadmapLockedToast,
                                       ),
                                     ),
                                   );
@@ -114,17 +118,14 @@ class RoadmapScreen extends ConsumerWidget {
                                     children: [
                                       Text(
                                         t['title'] as String,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w700,
-                                        ),
+                                        style: ArenaTypography.cardTitle,
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
                                         mastered
-                                            ? 'Mastered ($mastery%)'
-                                            : '$mastery% Mastery',
-                                        style: TextStyle(
-                                          fontSize: 12,
+                                            ? 'Mastered · $mastery%'
+                                            : '$mastery% complete',
+                                        style: ArenaTypography.supporting.copyWith(
                                           color: mastered
                                               ? ArenaColors.statusGold
                                               : ArenaColors.accentSecondary,

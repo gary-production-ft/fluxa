@@ -109,7 +109,7 @@ class _AdaptiveShell extends StatelessWidget {
         backgroundColor: ArenaColors.bgMain,
         title: Text(
           l10n.appTitle,
-          style: const TextStyle(fontWeight: FontWeight.w800),
+          style: ArenaTypography.headingPrimary.copyWith(fontSize: 21),
         ),
       ),
       body: SafeArea(

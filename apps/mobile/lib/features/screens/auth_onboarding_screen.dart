@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/brand/brand_config.dart';
+import '../../core/brand/brand_voice.dart';
 import '../../core/brand/flux_mascot.dart';
 import '../../core/motion/effects_tier.dart';
 import '../../core/motion/motion_primitives.dart';
@@ -56,7 +57,7 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
       setState(() {
         _hasError = true;
         _mascotState = FluxState.encourage;
-        _errorMsg = 'Check your email and use at least 8 characters.';
+        _errorMsg = BrandVoice.authValidationError;
       });
       ref.read(effectsProvider.notifier).playSound(SoundEffect.wrong);
       return;
@@ -102,15 +103,11 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
                               children: [
                                 Text(
                                   BrandConfig.name,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineMedium,
+                                  style: ArenaTypography.headingPrimary,
                                 ),
                                 Text(
                                   l10n.tagline,
-                                  style: const TextStyle(
-                                    color: ArenaColors.accentSecondary,
-                                  ),
+                                  style: ArenaTypography.sectionEyebrow,
                                 ),
                               ],
                             ),
@@ -118,7 +115,17 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
                           FluxMascot(state: _mascotState, size: 54),
                         ],
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 14),
+                      const Text(
+                        BrandVoice.authTitle,
+                        style: ArenaTypography.headingSecondary,
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        BrandVoice.authSubtitle,
+                        style: ArenaTypography.bodySecondary,
+                      ),
+                      const SizedBox(height: 16),
                       AutofillGroup(
                         child: Column(
                           children: [
@@ -126,7 +133,7 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
                               controller: _nameCtrl,
                               autofillHints: const [AutofillHints.name],
                               decoration: const InputDecoration(
-                                labelText: 'Player Name',
+                                labelText: 'Display Name',
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -135,7 +142,7 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
                               autofillHints: const [AutofillHints.email],
                               keyboardType: TextInputType.emailAddress,
                               decoration: const InputDecoration(
-                                labelText: 'Email',
+                                labelText: 'Email Address',
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -162,7 +169,7 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
                                 controller: _otpCtrl,
                                 keyboardType: TextInputType.number,
                                 decoration: const InputDecoration(
-                                  labelText: '6-digit Magic Code',
+                                  labelText: 'One-Time Sign-In Code (6 digits)',
                                 ),
                               ),
                           ],
@@ -172,9 +179,8 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
                         const SizedBox(height: 10),
                         Text(
                           _errorMsg!,
-                          style: const TextStyle(
+                          style: ArenaTypography.supporting.copyWith(
                             color: ArenaColors.statusError,
-                            fontSize: 13,
                           ),
                         ),
                       ],
@@ -182,20 +188,20 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
                       DropdownButtonFormField<String>(
                         initialValue: _experience,
                         decoration: const InputDecoration(
-                          labelText: 'Experience Level',
+                          labelText: 'Prior Experience',
                         ),
                         items: const [
                           DropdownMenuItem(
                             value: 'complete_beginner',
-                            child: Text('Complete Beginner'),
+                            child: Text('New to programming'),
                           ),
                           DropdownMenuItem(
                             value: 'some_programming',
-                            child: Text('Some Programming'),
+                            child: Text('Know another language'),
                           ),
                           DropdownMenuItem(
                             value: 'flutter_intermediate',
-                            child: Text('Flutter Intermediate'),
+                            child: Text('Building with Flutter'),
                           ),
                         ],
                         onChanged: (v) =>
@@ -204,8 +210,8 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text(
-                          'Use Magic Code (OTP) instead of password',
-                          style: TextStyle(fontSize: 13),
+                          'Sign in with a 6-digit email code',
+                          style: ArenaTypography.supporting,
                         ),
                         value: _useOtp,
                         onChanged: (v) => setState(() => _useOtp = v),
@@ -213,8 +219,8 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text(
-                          'Enable Biometric App-Lock (Face ID / Fingerprint)',
-                          style: TextStyle(fontSize: 13),
+                          'Require Face ID or fingerprint on launch',
+                          style: ArenaTypography.supporting,
                         ),
                         value: _biometricLock,
                         onChanged: (v) => setState(() => _biometricLock = v),
@@ -222,8 +228,8 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text(
-                          'Under 13 (COPPA Restricted Mode)',
-                          style: TextStyle(fontSize: 13),
+                          'Learner is under 13 (COPPA privacy mode)',
+                          style: ArenaTypography.supporting,
                         ),
                         value: _isUnder13,
                         onChanged: (v) => setState(() => _isUnder13 = v),
@@ -246,7 +252,7 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
                           ),
                           child: Text(
                             l10n.enterArena,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                            style: ArenaTypography.button,
                           ),
                         ),
                       ),

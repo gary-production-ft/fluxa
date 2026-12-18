@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/brand/brand_config.dart';
+import '../../core/brand/brand_voice.dart';
 import '../../core/brand/flux_mascot.dart';
 import '../../core/motion/effects_tier.dart';
 import '../../core/motion/motion_primitives.dart';
@@ -127,27 +128,26 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                         const SizedBox(height: 18),
                         Text(
                           BrandConfig.name,
-                          style: Theme.of(context).textTheme.headlineMedium,
+                          style: ArenaTypography.displayHero,
                         ),
                         const SizedBox(height: 8),
                         if (widget.isReturningUser)
                           Text(
                             user.streakDays > 0
-                                ? 'Day ${user.streakDays} streak. Keep it going.'
-                                : 'Welcome back, ${user.name}',
-                            style: const TextStyle(
+                                ? BrandVoice.returningStreak(user.streakDays)
+                                : BrandVoice.returningWelcome(user.name),
+                            style: ArenaTypography.cardTitle.copyWith(
                               color: ArenaColors.accentSecondary,
-                              fontWeight: FontWeight.w600,
                             ),
                           )
                         else
                           Opacity(
                             opacity: ((t - 0.45) / 0.3).clamp(0.0, 1.0),
-                            child: const Text(
-                              'Learn.  Code.  Compete.',
-                              style: TextStyle(
-                                color: ArenaColors.accentSecondary,
-                                fontWeight: FontWeight.w700,
+                            child: Text(
+                              BrandVoice.splashTagline,
+                              style: ArenaTypography.sectionEyebrow.copyWith(
+                                fontSize: 13,
+                                letterSpacing: 1.4,
                               ),
                             ),
                           ),
@@ -158,10 +158,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                           ),
                         const SizedBox(height: 24),
                         Text(
-                          'Tap anywhere to skip',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: ArenaColors.textMuted.withValues(alpha: 0.7),
+                          BrandVoice.splashSkip,
+                          style: ArenaTypography.labelMeta.copyWith(
+                            color: ArenaColors.textMuted.withValues(alpha: 0.72),
                           ),
                         ),
                       ],

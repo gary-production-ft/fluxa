@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/brand/brand_voice.dart';
 import '../../core/motion/motion_primitives.dart';
 import '../../core/theme/arena_theme.dart';
 import '../../core/widgets/arena_widgets.dart';
@@ -39,12 +40,14 @@ class _CompeteScreenState extends ConsumerState<CompeteScreen> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text('Arena Leaderboards',
-            style: Theme.of(context).textTheme.headlineMedium),
+        const Text(
+          BrandVoice.rankingsTitle,
+          style: ArenaTypography.headingPrimary,
+        ),
         const SizedBox(height: 6),
-        Text(
-          'Composite score = Correctness + Difficulty + Consistency + Practical Coding',
-          style: Theme.of(context).textTheme.bodyMedium,
+        const Text(
+          BrandVoice.rankingsSubtitle,
+          style: ArenaTypography.bodySecondary,
         ),
         const SizedBox(height: 12),
         Wrap(
@@ -72,8 +75,10 @@ class _CompeteScreenState extends ConsumerState<CompeteScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'You vs. Next Rank: ${(4820 - userScore).clamp(0, 99999)} pts to pass Sara Al-Mansoor',
-                  style: const TextStyle(fontSize: 13),
+                  'Next Milestone: ${(4820 - userScore).clamp(0, 99999)} pts behind Sara Al-Mansoor',
+                  style: ArenaTypography.supporting.copyWith(
+                    color: ArenaColors.textMain,
+                  ),
                 ),
               ),
             ],
@@ -92,8 +97,7 @@ class _CompeteScreenState extends ConsumerState<CompeteScreen> {
                 children: [
                   Text(
                     '#${i + 1}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
+                    style: ArenaTypography.metric.copyWith(
                       color: ArenaColors.statusGold,
                     ),
                   ),
@@ -102,19 +106,17 @@ class _CompeteScreenState extends ConsumerState<CompeteScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(e.$1,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w700)),
-                        Text('${e.$2} • ${e.$4}d streak',
-                            style: const TextStyle(
-                                fontSize: 12, color: ArenaColors.textMuted)),
+                        Text(e.$1, style: ArenaTypography.cardTitle),
+                        Text(
+                          '${e.$2} · ${e.$4}d streak',
+                          style: ArenaTypography.supporting,
+                        ),
                       ],
                     ),
                   ),
                   Text(
                     '${e.$3} pts',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
+                    style: ArenaTypography.metricSmall.copyWith(
                       color: ArenaColors.accentSecondary,
                     ),
                   ),

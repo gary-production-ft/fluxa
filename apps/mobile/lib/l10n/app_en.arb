@@ -1,17 +1,17 @@
 {
   "@@locale": "en",
-  "appTitle": "FLUTTER ARENA",
+  "appTitle": "Fluxa",
   "tagline": "Learn. Code. Compete.",
-  "navDashboard": "Dashboard",
-  "navRoadmap": "Roadmap",
-  "navPlayground": "Playground",
-  "navCompete": "Compete",
+  "navDashboard": "Today",
+  "navRoadmap": "Path",
+  "navPlayground": "Lab",
+  "navCompete": "Ranks",
   "navProfile": "Profile",
   "signIn": "Sign In",
-  "signUp": "Sign Up",
-  "enterArena": "Enter Arena",
-  "offlineBanner": "Offline Mode — Attempts queued for sync",
-  "syncNow": "Sync Now",
+  "signUp": "Create Account",
+  "enterArena": "Continue to Today",
+  "offlineBanner": "Offline mode — attempts are saved locally and sync automatically",
+  "syncNow": "Sync Queue",
   "streakDays": "{count, plural, =1{1 day streak} other{{count} days streak}}",
   "@streakDays": {
     "placeholders": {
@@ -24,23 +24,23 @@
       "xp": { "type": "int" }
     }
   },
-  "nextTask": "Next Recommended Task",
-  "startLesson": "Start Lesson",
-  "practiceArena": "Practice Arena",
-  "bossBattle": "Boss Battle",
-  "mistakeNotebook": "Mistake Notebook",
-  "revisionMode": "Revision Mode",
-  "language": "Language",
-  "exportData": "Export My Data (GDPR)",
+  "nextTask": "Up Next in Your Track",
+  "startLesson": "Read Concept",
+  "practiceArena": "Start Practice",
+  "bossBattle": "Challenge Guardian",
+  "mistakeNotebook": "Review Mistakes",
+  "revisionMode": "Spaced Review",
+  "language": "Display Language",
+  "exportData": "Download My Data (GDPR)",
   "deleteAccount": "Delete Account",
-  "checkAnswer": "Check Answer",
-  "nextQuestion": "Next Question",
-  "runCode": "Run Dart Code",
-  "correctFeedback": "Correct! +{xp} XP",
+  "checkAnswer": "Verify Answer",
+  "nextQuestion": "Continue",
+  "runCode": "Run & Verify",
+  "correctFeedback": "Exact match · +{xp} XP",
   "@correctFeedback": {
     "placeholders": {
       "xp": { "type": "int" }
     }
   },
-  "incorrectFeedback": "Saved to Mistake Notebook"
+  "incorrectFeedback": "Added to Review Queue"
 }

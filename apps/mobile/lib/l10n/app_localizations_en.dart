@@ -9,22 +9,22 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'FLUTTER ARENA';
+  String get appTitle => 'Fluxa';
 
   @override
   String get tagline => 'Learn. Code. Compete.';
 
   @override
-  String get navDashboard => 'Dashboard';
+  String get navDashboard => 'Today';
 
   @override
-  String get navRoadmap => 'Roadmap';
+  String get navRoadmap => 'Path';
 
   @override
-  String get navPlayground => 'Playground';
+  String get navPlayground => 'Lab';
 
   @override
-  String get navCompete => 'Compete';
+  String get navCompete => 'Ranks';
 
   @override
   String get navProfile => 'Profile';
@@ -33,16 +33,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signIn => 'Sign In';
 
   @override
-  String get signUp => 'Sign Up';
+  String get signUp => 'Create Account';
 
   @override
-  String get enterArena => 'Enter Arena';
+  String get enterArena => 'Continue to Today';
 
   @override
-  String get offlineBanner => 'Offline Mode — Attempts queued for sync';
+  String get offlineBanner =>
+      'Offline mode — attempts are saved locally and sync automatically';
 
   @override
-  String get syncNow => 'Sync Now';
+  String get syncNow => 'Sync Queue';
 
   @override
   String streakDays(int count) {
@@ -61,46 +62,46 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get nextTask => 'Next Recommended Task';
+  String get nextTask => 'Up Next in Your Track';
 
   @override
-  String get startLesson => 'Start Lesson';
+  String get startLesson => 'Read Concept';
 
   @override
-  String get practiceArena => 'Practice Arena';
+  String get practiceArena => 'Start Practice';
 
   @override
-  String get bossBattle => 'Boss Battle';
+  String get bossBattle => 'Challenge Guardian';
 
   @override
-  String get mistakeNotebook => 'Mistake Notebook';
+  String get mistakeNotebook => 'Review Mistakes';
 
   @override
-  String get revisionMode => 'Revision Mode';
+  String get revisionMode => 'Spaced Review';
 
   @override
-  String get language => 'Language';
+  String get language => 'Display Language';
 
   @override
-  String get exportData => 'Export My Data (GDPR)';
+  String get exportData => 'Download My Data (GDPR)';
 
   @override
   String get deleteAccount => 'Delete Account';
 
   @override
-  String get checkAnswer => 'Check Answer';
+  String get checkAnswer => 'Verify Answer';
 
   @override
-  String get nextQuestion => 'Next Question';
+  String get nextQuestion => 'Continue';
 
   @override
-  String get runCode => 'Run Dart Code';
+  String get runCode => 'Run & Verify';
 
   @override
   String correctFeedback(int xp) {
-    return 'Correct! +$xp XP';
+    return 'Exact match · +$xp XP';
   }
 
   @override
-  String get incorrectFeedback => 'Saved to Mistake Notebook';
+  String get incorrectFeedback => 'Added to Review Queue';
 }

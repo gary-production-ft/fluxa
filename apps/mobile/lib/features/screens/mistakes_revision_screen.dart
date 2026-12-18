@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/brand/brand_voice.dart';
+import '../../core/brand/flux_mascot.dart';
 import '../../core/theme/arena_theme.dart';
 import '../../core/widgets/arena_widgets.dart';
 import '../../l10n/app_localizations.dart';
@@ -18,56 +20,87 @@ class MistakesRevisionScreen extends ConsumerWidget {
         backgroundColor: ArenaColors.bgMain,
         title: Text(l10n.mistakeNotebook),
       ),
-      body: ListView.separated(
-        padding: const EdgeInsets.all(20),
-        itemCount: mistakes.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, i) {
-          final m = mistakes[i];
-          return SolidSurface(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      m.topicTitle,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: ArenaColors.accentSecondary,
+      body: mistakes.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: SolidSurface(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      FluxMascot(state: FluxState.celebrate, size: 64),
+                      SizedBox(height: 12),
+                      Text(
+                        BrandVoice.mistakesEmptyTitle,
+                        style: ArenaTypography.headingSecondary,
+                        textAlign: TextAlign.center,
                       ),
-                    ),
-                    if (m.resolved)
-                      const Icon(Icons.check_circle,
-                          color: ArenaColors.statusSuccess)
-                    else
-                      TextButton(
-                        onPressed: () {
-                          final next = [...mistakes];
-                          next[i] = m.copyWith(resolved: true);
-                          ref.read(mistakesProvider.notifier).state = next;
-                        },
-                        child: const Text('Mark Resolved'),
+                      SizedBox(height: 6),
+                      Text(
+                        BrandVoice.mistakesEmptyBody,
+                        style: ArenaTypography.bodySecondary,
+                        textAlign: TextAlign.center,
                       ),
-                  ],
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 6),
-                Text(m.questionPrompt,
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 8),
-                Text('Your answer: ${m.userAnswer}',
-                    style: const TextStyle(color: ArenaColors.statusError)),
-                Text('Correct: ${m.correctAnswer}',
-                    style: const TextStyle(color: ArenaColors.statusSuccess)),
-                const SizedBox(height: 6),
-                Text(m.explanation,
-                    style: Theme.of(context).textTheme.bodyMedium),
-              ],
+              ),
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(20),
+              itemCount: mistakes.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, i) {
+                final m = mistakes[i];
+                return SolidSurface(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              m.topicTitle.toUpperCase(),
+                              style: ArenaTypography.sectionEyebrow,
+                            ),
+                          ),
+                          if (m.resolved)
+                            const Icon(Icons.check_circle,
+                                color: ArenaColors.statusSuccess)
+                          else
+                            TextButton(
+                              onPressed: () {
+                                final next = [...mistakes];
+                                next[i] = m.copyWith(resolved: true);
+                                ref.read(mistakesProvider.notifier).state = next;
+                              },
+                              child: const Text('Mark Resolved'),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(m.questionPrompt, style: ArenaTypography.cardTitle),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Your answer: ${m.userAnswer}',
+                        style: ArenaTypography.supporting.copyWith(
+                          color: ArenaColors.statusError,
+                        ),
+                      ),
+                      Text(
+                        'Expected: ${m.correctAnswer}',
+                        style: ArenaTypography.supporting.copyWith(
+                          color: ArenaColors.statusSuccess,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(m.explanation, style: ArenaTypography.bodySecondary),
+                    ],
+                  ),
+                );
+              },
             ),
-          );
-        },
-      ),
     );
   }
 }

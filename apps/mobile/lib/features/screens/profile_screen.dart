@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/brand/brand_voice.dart';
 import '../../core/brand/flux_mascot.dart';
 import '../../core/motion/effects_tier.dart';
 import '../../core/motion/motion_primitives.dart';
@@ -60,10 +61,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(user.name,
-                            style: Theme.of(context).textTheme.headlineMedium),
-                        Text('${user.handle} • ${user.email}',
-                            style: Theme.of(context).textTheme.bodyMedium),
+                        Text(user.name, style: ArenaTypography.headingPrimary),
+                        Text(
+                          '${user.handle} · ${user.email}',
+                          style: ArenaTypography.bodySecondary,
+                        ),
                       ],
                     ),
                   ),
@@ -72,7 +74,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const SizedBox(height: 12),
               JellyProgressBar(
                 value: user.masteryPercent / 100,
-                label: 'Curriculum Mastery',
+                label: 'Overall Curriculum Mastery',
               ),
             ],
           ),
@@ -82,8 +84,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Built-in Avatar',
-                  style: TextStyle(fontWeight: FontWeight.w700)),
+              const Text('Learner Avatar',
+                  style: ArenaTypography.headingSecondary),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 10,
@@ -109,7 +111,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Trophy Shelf', style: Theme.of(context).textTheme.titleLarge),
+              Text('Earned Badges', style: ArenaTypography.headingSecondary),
               const SizedBox(height: 10),
               ParallaxTilt(
                 child: ShineSweep(
@@ -128,8 +130,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'First Step • Unlocked',
-                            style: TextStyle(fontWeight: FontWeight.w700),
+                            'First Step · Unlocked',
+                            style: ArenaTypography.cardTitle,
                           ),
                         ),
                       ],
@@ -145,8 +147,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Effects, Sound & Haptics',
-                  style: TextStyle(fontWeight: FontWeight.w700)),
+              const Text('Experience & Feedback',
+                  style: ArenaTypography.headingSecondary),
               const SizedBox(height: 8),
               DropdownButtonFormField<EffectsTier>(
                 initialValue: effects.tier,
@@ -181,7 +183,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Opt out of Public Leaderboards'),
+                title: const Text('Opt out of public rankings'),
+                subtitle: const Text(
+                  'Your progress stays private and hidden from shared leaderboards.',
+                  style: ArenaTypography.supporting,
+                ),
                 value: _leaderboardOptOut,
                 onChanged: (v) => setState(() => _leaderboardOptOut = v),
               ),
@@ -193,7 +199,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.language, style: Theme.of(context).textTheme.titleLarge),
+              Text(l10n.language, style: ArenaTypography.headingSecondary),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 initialValue: currentLocale.languageCode,
@@ -220,15 +226,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                'Privacy & Compliance (GDPR / App Store)',
-                style: TextStyle(fontWeight: FontWeight.w700),
+                'Privacy & Data Controls',
+                style: ArenaTypography.headingSecondary,
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('GDPR Data Export bundle prepared.'),
+                      content: Text(BrandVoice.dataExportReady),
                     ),
                   );
                 },
@@ -242,8 +248,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   side: const BorderSide(color: ArenaColors.statusError),
                 ),
                 onPressed: () {
-                  ref.read(userProvider.notifier).resetForSignOut();
-                  context.go('/auth');
+                  showDialog<void>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      backgroundColor: ArenaColors.bgSecondary,
+                      title: const Text(
+                        BrandVoice.deleteAccountTitle,
+                        style: ArenaTypography.headingSecondary,
+                      ),
+                      content: const Text(
+                        BrandVoice.deleteAccountBody,
+                        style: ArenaTypography.bodySecondary,
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(),
+                          child: const Text('Cancel'),
+                        ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: ArenaColors.statusError,
+                          ),
+                          onPressed: () {
+                            Navigator.of(ctx).pop();
+                            ref.read(userProvider.notifier).resetForSignOut();
+                            context.go('/auth');
+                          },
+                          child: const Text('Delete'),
+                        ),
+                      ],
+                    ),
+                  );
                 },
                 icon: const Icon(Icons.delete_forever),
                 label: Text(l10n.deleteAccount),

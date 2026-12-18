@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/brand/brand_voice.dart';
 import '../../core/motion/motion_primitives.dart';
 import '../../core/theme/arena_theme.dart';
 import '../../core/widgets/arena_widgets.dart';
@@ -73,6 +74,16 @@ class _PlaygroundScreenState extends ConsumerState<PlaygroundScreen> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
+        const Text(
+          BrandVoice.playgroundTitle,
+          style: ArenaTypography.headingPrimary,
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          BrandVoice.playgroundSubtitle,
+          style: ArenaTypography.bodySecondary,
+        ),
+        const SizedBox(height: 14),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -113,7 +124,10 @@ class _PlaygroundScreenState extends ConsumerState<PlaygroundScreen> {
                                   ? ArenaColors.statusError
                                   : ArenaColors.textMuted,
                         ),
-                        label: Text(tc, style: const TextStyle(fontSize: 12)),
+                        label: Text(
+                          tc,
+                          style: ArenaTypography.codeCaption,
+                        ),
                       ),
                     )
                     .toList(),
@@ -124,7 +138,7 @@ class _PlaygroundScreenState extends ConsumerState<PlaygroundScreen> {
                 maxLines: 10,
                 style: ArenaTypography.code,
                 decoration: const InputDecoration(
-                  labelText: 'main.dart',
+                  labelText: 'Editor · main.dart',
                   alignLabelWithHint: true,
                 ),
               ),
@@ -143,8 +157,8 @@ class _PlaygroundScreenState extends ConsumerState<PlaygroundScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Text(
-                          _running ? 'Running...' : l10n.runCode,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          _running ? 'Executing...' : l10n.runCode,
+                          style: ArenaTypography.button,
                         ),
                       ),
                     ),
@@ -174,9 +188,7 @@ class _PlaygroundScreenState extends ConsumerState<PlaygroundScreen> {
                     ),
                     child: Text(
                       _console!,
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 12,
+                      style: ArenaTypography.codeCaption.copyWith(
                         color: (_passed ?? false)
                             ? ArenaColors.statusSuccess
                             : ArenaColors.statusError,

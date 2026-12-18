@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/brand/brand_voice.dart';
 import '../../core/brand/flux_mascot.dart';
 import '../../core/motion/effects_tier.dart';
 import '../../core/motion/motion_primitives.dart';
@@ -90,7 +91,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                 child: PopIn(
                   child: StatPill(
                     icon: Icons.bolt,
-                    label: '$_combo Combo ($multiplier)',
+                    label: '${_combo}x Streak ($multiplier)',
                     color: ArenaColors.statusGold,
                   ),
                 ),
@@ -103,7 +104,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
         children: [
           JellyProgressBar(
             value: (_index + 1) / questions.length,
-            label: q.difficulty.toUpperCase(),
+            label: 'Question ${_index + 1} of ${questions.length} · ${q.difficulty.toUpperCase()}',
           ),
           const SizedBox(height: 16),
           ShakeNo(
@@ -204,9 +205,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                                 Text(
                                   _isCorrect
                                       ? l10n.correctFeedback(q.xpValue)
-                                      : 'Close! Here is the trick:',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w700),
+                                      : BrandVoice.wrongFeedbackTitle,
+                                  style: ArenaTypography.cardTitle,
                                 ),
                                 if (_isCorrect) FloatingXP(xp: q.xpValue),
                               ],
@@ -226,13 +226,12 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                             if (_queuedOffline)
                               Text(
                                 l10n.offlineBanner,
-                                style: const TextStyle(
-                                  fontSize: 12,
+                                style: ArenaTypography.supporting.copyWith(
                                   color: ArenaColors.statusGold,
                                 ),
                               ),
                             const SizedBox(height: 6),
-                            Text(_explanation),
+                            Text(_explanation, style: ArenaTypography.bodySecondary),
                           ],
                         ),
                       ),

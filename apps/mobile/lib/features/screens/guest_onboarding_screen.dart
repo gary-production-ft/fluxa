@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/brand/brand_voice.dart';
 import '../../core/brand/flux_mascot.dart';
 import '../../core/motion/effects_tier.dart';
 import '../../core/motion/motion_primitives.dart';
@@ -60,9 +61,19 @@ class _GuestOnboardingScreenState extends ConsumerState<GuestOnboardingScreen> {
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: Text(
-                                  '60-Second Quick Win',
-                                  style: Theme.of(context).textTheme.titleLarge,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      BrandVoice.quickWinEyebrow,
+                                      style: ArenaTypography.sectionEyebrow,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      BrandVoice.quickWinTitle,
+                                      style: ArenaTypography.headingSecondary,
+                                    ),
+                                  ],
                                 ),
                               ),
                               if (_rewardEarned) const FloatingXP(xp: 50),
@@ -70,8 +81,8 @@ class _GuestOnboardingScreenState extends ConsumerState<GuestOnboardingScreen> {
                           ),
                           const SizedBox(height: 14),
                           const Text(
-                            'What does this Dart snippet print?',
-                            style: TextStyle(fontWeight: FontWeight.w700),
+                            BrandVoice.quickWinPrompt,
+                            style: ArenaTypography.cardTitle,
                           ),
                           const SizedBox(height: 10),
                           Container(
@@ -107,13 +118,22 @@ class _GuestOnboardingScreenState extends ConsumerState<GuestOnboardingScreen> {
                                 child: Text(label),
                               ),
                             ),
+                          if (_selectedAnswer != null && !_rewardEarned) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              BrandVoice.quickWinRetry,
+                              style: ArenaTypography.supporting.copyWith(
+                                color: ArenaColors.statusError,
+                              ),
+                            ),
+                          ],
                           if (_rewardEarned) ...[
                             const SizedBox(height: 8),
-                            const Text(
-                              'Clean compile! +50 XP earned as guest.',
-                              style: TextStyle(
+                            Text(
+                              BrandVoice.quickWinSuccess,
+                              style: ArenaTypography.cardTitle.copyWith(
                                 color: ArenaColors.statusSuccess,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -129,7 +149,7 @@ class _GuestOnboardingScreenState extends ConsumerState<GuestOnboardingScreen> {
                                 ),
                                 child: const Text(
                                   'Save Your Progress',
-                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                  style: ArenaTypography.button,
                                 ),
                               ),
                             ),
@@ -142,15 +162,20 @@ class _GuestOnboardingScreenState extends ConsumerState<GuestOnboardingScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            'Choose Your Daily Goal',
-                            style: Theme.of(context).textTheme.titleLarge,
+                          const Text(
+                            BrandVoice.dailyPaceTitle,
+                            style: ArenaTypography.headingPrimary,
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 4),
+                          const Text(
+                            BrandVoice.dailyPaceSubtitle,
+                            style: ArenaTypography.bodySecondary,
+                          ),
+                          const SizedBox(height: 14),
                           for (final (mins, label) in [
-                            (5, 'Casual • 5 min/day'),
-                            (10, 'Regular • 10 min/day'),
-                            (20, 'Serious • 20 min/day'),
+                            (5, 'Light · 5 min / day'),
+                            (10, 'Steady · 10 min / day'),
+                            (20, 'Focused · 20 min / day'),
                           ])
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),
@@ -176,8 +201,8 @@ class _GuestOnboardingScreenState extends ConsumerState<GuestOnboardingScreen> {
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
                             title: const Text(
-                              'Gentle daily reminder (max 1/day, quiet hours respected)',
-                              style: TextStyle(fontSize: 13),
+                              'Daily study reminder (max 1/day, respects quiet hours)',
+                              style: ArenaTypography.supporting,
                             ),
                             value: _notifAsked,
                             onChanged: (v) => setState(() => _notifAsked = v),
@@ -185,12 +210,12 @@ class _GuestOnboardingScreenState extends ConsumerState<GuestOnboardingScreen> {
                           const SizedBox(height: 16),
                           ElevatedButton(
                             onPressed: () => context.go('/auth'),
-                            child: const Text('Create Account & Merge +50 XP'),
+                            child: const Text('Create Account & Keep +50 XP'),
                           ),
                           const SizedBox(height: 8),
                           TextButton(
                             onPressed: () => context.go('/dashboard'),
-                            child: const Text('Continue as Guest'),
+                            child: const Text('Explore as Guest'),
                           ),
                         ],
                       ),

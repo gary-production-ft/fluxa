@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/brand/brand_voice.dart';
 import '../../core/brand/flux_mascot.dart';
 import '../../core/motion/effects_tier.dart';
 import '../../core/motion/motion_primitives.dart';
@@ -62,11 +63,23 @@ class _BossBattleScreenState extends ConsumerState<BossBattleScreen> {
               children: [
                 const FluxMascot(state: FluxState.bossHype, size: 92),
                 const SizedBox(height: 16),
-                Text('THE DART GUARDIAN',
-                    style: Theme.of(context).textTheme.headlineMedium),
+                const Text(
+                  BrandVoice.bossIntroEyebrow,
+                  style: ArenaTypography.sectionEyebrow,
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'The Dart Guardian',
+                  style: ArenaTypography.headingPrimary,
+                ),
                 const SizedBox(height: 8),
-                const Text('85% Accuracy Required • +500 XP',
-                    style: TextStyle(color: ArenaColors.statusGold)),
+                Text(
+                  BrandVoice.bossIntroRules,
+                  style: ArenaTypography.bodySecondary.copyWith(
+                    color: ArenaColors.statusGold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: 18),
                 TextButton(
                   onPressed: () => setState(() => _intro = false),
@@ -106,30 +119,29 @@ class _BossBattleScreenState extends ConsumerState<BossBattleScreen> {
                       const SizedBox(height: 12),
                       Text(
                         passed
-                            ? 'The Dart Guardian Defeated!'
-                            : 'Almost There ($pct%)',
-                        style: Theme.of(context).textTheme.headlineMedium,
+                            ? BrandVoice.bossResultPass
+                            : BrandVoice.bossResultClose(pct),
+                        style: ArenaTypography.headingPrimary,
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
                       NumberTicker(
                         value: passed ? 500 + _correct * 15 : _correct * 15,
                         suffix: ' XP Earned',
-                        style: const TextStyle(
+                        style: ArenaTypography.metric.copyWith(
                           color: ArenaColors.statusGold,
-                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 16),
                       if (!passed)
                         OutlinedButton(
                           onPressed: () => context.go('/mistakes'),
-                          child: const Text('Review Mistake Notebook'),
+                          child: const Text('Review Missed Questions'),
                         ),
                       const SizedBox(height: 10),
                       ElevatedButton(
                         onPressed: () => context.go('/dashboard'),
-                        child: const Text('Return to Dashboard'),
+                        child: const Text('Back to Today'),
                       ),
                     ],
                   ),
@@ -168,7 +180,7 @@ class _BossBattleScreenState extends ConsumerState<BossBattleScreen> {
           children: [
             JellyProgressBar(
               value: bossHp,
-              label: 'Boss HP (${(bossHp * 100).round()}%)',
+              label: 'Guardian Integrity (${(bossHp * 100).round()}%)',
               color: ArenaColors.statusError,
             ),
             const SizedBox(height: 16),

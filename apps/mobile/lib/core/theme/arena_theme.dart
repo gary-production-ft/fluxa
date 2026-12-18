@@ -13,20 +13,128 @@ class ArenaColors {
   static const textMuted = Color(0xFF94A3B8);
 }
 
+/// Centralized typography tokens for Fluxa.
+/// Three complementary open-licensed families:
+/// - SpaceGrotesk: Display & section headings
+/// - Inter: UI, body copy, navigation, and controls
+/// - JetBrainsMono: Code blocks and tabular numeric metrics
 class ArenaTypography {
   static const displayFont = 'SpaceGrotesk';
   static const uiFont = 'Inter';
   static const monoFont = 'JetBrainsMono';
 
+  static const displayHero = TextStyle(
+    fontFamily: displayFont,
+    fontSize: 32,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.9,
+    height: 1.14,
+    color: ArenaColors.textMain,
+  );
+
+  static const headingPrimary = TextStyle(
+    fontFamily: displayFont,
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.55,
+    height: 1.2,
+    color: ArenaColors.textMain,
+  );
+
+  static const headingSecondary = TextStyle(
+    fontFamily: displayFont,
+    fontSize: 18.5,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.3,
+    height: 1.25,
+    color: ArenaColors.textMain,
+  );
+
+  static const sectionEyebrow = TextStyle(
+    fontFamily: uiFont,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.05,
+    height: 1.3,
+    color: ArenaColors.accentSecondary,
+  );
+
+  static const cardTitle = TextStyle(
+    fontFamily: uiFont,
+    fontSize: 15.5,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.1,
+    height: 1.35,
+    color: ArenaColors.textMain,
+  );
+
+  static const bodyPrimary = TextStyle(
+    fontFamily: uiFont,
+    fontSize: 15.5,
+    fontWeight: FontWeight.w400,
+    height: 1.58,
+    color: ArenaColors.textMain,
+  );
+
+  static const bodySecondary = TextStyle(
+    fontFamily: uiFont,
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 1.52,
+    color: ArenaColors.textMuted,
+  );
+
+  static const supporting = TextStyle(
+    fontFamily: uiFont,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w500,
+    height: 1.45,
+    color: ArenaColors.textMuted,
+  );
+
+  static const labelMeta = TextStyle(
+    fontFamily: uiFont,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.3,
+    height: 1.35,
+    color: ArenaColors.textMuted,
+  );
+
+  static const button = TextStyle(
+    fontFamily: uiFont,
+    fontSize: 14.5,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0.15,
+    color: ArenaColors.textMain,
+  );
+
   static const code = TextStyle(
     fontFamily: monoFont,
     fontSize: 13.5,
-    height: 1.55,
+    height: 1.6,
+    color: ArenaColors.textMain,
+  );
+
+  static const codeCaption = TextStyle(
+    fontFamily: monoFont,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 1.45,
     color: ArenaColors.textMain,
   );
 
   static const metric = TextStyle(
     fontFamily: monoFont,
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: ArenaColors.textMain,
+  );
+
+  static const metricSmall = TextStyle(
+    fontFamily: monoFont,
+    fontSize: 12.5,
     fontWeight: FontWeight.w700,
     fontFeatures: [FontFeature.tabularFigures()],
     color: ArenaColors.textMain,
@@ -61,65 +169,15 @@ ThemeData buildArenaTheme() {
       ),
     ),
     textTheme: const TextTheme(
-      displaySmall: TextStyle(
-        fontFamily: ArenaTypography.displayFont,
-        fontSize: 32,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.8,
-        height: 1.15,
-        color: ArenaColors.textMain,
-      ),
-      headlineMedium: TextStyle(
-        fontFamily: ArenaTypography.displayFont,
-        fontSize: 24,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.5,
-        height: 1.2,
-        color: ArenaColors.textMain,
-      ),
-      titleLarge: TextStyle(
-        fontFamily: ArenaTypography.displayFont,
-        fontSize: 19,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.3,
-        height: 1.25,
-        color: ArenaColors.textMain,
-      ),
-      titleMedium: TextStyle(
-        fontFamily: ArenaTypography.uiFont,
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        height: 1.35,
-        color: ArenaColors.textMain,
-      ),
-      bodyLarge: TextStyle(
-        fontFamily: ArenaTypography.uiFont,
-        fontSize: 15.5,
-        fontWeight: FontWeight.w400,
-        height: 1.55,
-        color: ArenaColors.textMain,
-      ),
-      bodyMedium: TextStyle(
-        fontFamily: ArenaTypography.uiFont,
-        fontSize: 14,
-        fontWeight: FontWeight.w400,
-        height: 1.5,
-        color: ArenaColors.textMuted,
-      ),
-      bodySmall: TextStyle(
-        fontFamily: ArenaTypography.uiFont,
-        fontSize: 12.5,
-        fontWeight: FontWeight.w500,
-        height: 1.4,
-        color: ArenaColors.textMuted,
-      ),
-      labelLarge: TextStyle(
-        fontFamily: ArenaTypography.uiFont,
-        fontSize: 14.5,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.1,
-        color: ArenaColors.textMain,
-      ),
+      displaySmall: ArenaTypography.displayHero,
+      headlineMedium: ArenaTypography.headingPrimary,
+      titleLarge: ArenaTypography.headingSecondary,
+      titleMedium: ArenaTypography.cardTitle,
+      bodyLarge: ArenaTypography.bodyPrimary,
+      bodyMedium: ArenaTypography.bodySecondary,
+      bodySmall: ArenaTypography.supporting,
+      labelLarge: ArenaTypography.button,
+      labelSmall: ArenaTypography.labelMeta,
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: ArenaColors.bgSecondary,
@@ -130,6 +188,7 @@ ThemeData buildArenaTheme() {
           fontFamily: ArenaTypography.uiFont,
           fontSize: 11.5,
           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          letterSpacing: 0.1,
           color: selected ? ArenaColors.accentSecondary : ArenaColors.textMuted,
         );
       }),
@@ -148,10 +207,7 @@ ThemeData buildArenaTheme() {
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: ArenaColors.bgSecondary,
-      contentTextStyle: const TextStyle(
-        fontFamily: ArenaTypography.uiFont,
-        fontSize: 13.5,
-        fontWeight: FontWeight.w500,
+      contentTextStyle: ArenaTypography.bodySecondary.copyWith(
         color: ArenaColors.textMain,
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -162,11 +218,7 @@ ThemeData buildArenaTheme() {
         minimumSize: const Size(48, 48),
         backgroundColor: ArenaColors.accentPrimary,
         foregroundColor: ArenaColors.textMain,
-        textStyle: const TextStyle(
-          fontFamily: ArenaTypography.uiFont,
-          fontSize: 14.5,
-          fontWeight: FontWeight.w700,
-        ),
+        textStyle: ArenaTypography.button,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
         ),
@@ -176,11 +228,7 @@ ThemeData buildArenaTheme() {
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(48, 48),
         foregroundColor: ArenaColors.accentSecondary,
-        textStyle: const TextStyle(
-          fontFamily: ArenaTypography.uiFont,
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-        ),
+        textStyle: ArenaTypography.button.copyWith(fontWeight: FontWeight.w600),
         side: BorderSide(
           color: ArenaColors.accentSecondary.withValues(alpha: 0.45),
         ),
@@ -192,11 +240,8 @@ ThemeData buildArenaTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: ArenaColors.bgCode,
-      labelStyle: const TextStyle(
-        fontFamily: ArenaTypography.uiFont,
-        fontSize: 14,
-        color: ArenaColors.textMuted,
-      ),
+      labelStyle: ArenaTypography.bodySecondary,
+      helperStyle: ArenaTypography.supporting,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.14)),

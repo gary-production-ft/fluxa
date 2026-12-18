@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/brand/brand_voice.dart';
 import '../../core/brand/flux_mascot.dart';
 import '../../core/motion/effects_tier.dart';
 import '../../core/motion/motion_primitives.dart';
@@ -40,13 +41,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ArenaColors.bgSecondary,
-        title: const Text('Daily Goal Complete!'),
+        title: const Text(
+          'Daily Goal Reached',
+          style: ArenaTypography.headingSecondary,
+        ),
         content: const Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             FluxMascot(state: FluxState.celebrate, size: 72),
-            SizedBox(height: 10),
-            Text('Fixed Daily Reward: +100 XP'),
+            SizedBox(height: 12),
+            Text(
+              'You earned today\'s fixed +100 XP milestone bonus.',
+              style: ArenaTypography.bodySecondary,
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
         actions: [
@@ -62,7 +70,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               Expanded(
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Continue'),
+                  child: const Text('Keep Learning'),
                 ),
               ),
             ],
@@ -136,15 +144,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(user.name,
-                              style: Theme.of(context).textTheme.titleLarge),
-                          Text('Lv.${user.level} • ${user.rankTitle}',
-                              style: Theme.of(context).textTheme.bodyMedium),
+                          Text(
+                            'LEVEL ${user.level} · ${user.rankTitle.toUpperCase()}',
+                            style: ArenaTypography.sectionEyebrow,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            user.name,
+                            style: ArenaTypography.headingPrimary,
+                          ),
                         ],
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Toggle Rest Day',
+                      tooltip: 'Toggle rest day',
                       onPressed: () => setState(() => _restDay = !_restDay),
                       icon: Icon(
                         _restDay ? Icons.bedtime : Icons.local_fire_department,
@@ -156,12 +169,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   ],
                 ),
                 if (_restDay)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 8),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
                     child: Text(
-                      'Flux is recharging today — your streak is safely banked.',
-                      style: TextStyle(
-                        fontSize: 12,
+                      BrandVoice.restDayActive,
+                      style: ArenaTypography.supporting.copyWith(
                         color: ArenaColors.accentSecondary,
                       ),
                     ),
@@ -196,8 +208,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     NumberTicker(
                       value: user.xp,
                       suffix: ' XP',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
+                      style: ArenaTypography.metric.copyWith(
                         color: ArenaColors.accentSecondary,
                       ),
                     ),
@@ -253,13 +264,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'DAILY MISSIONS',
-                  style: const TextStyle(
-                    color: ArenaColors.accentSecondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
+                const Text(
+                  BrandVoice.missionsEyebrow,
+                  style: ArenaTypography.sectionEyebrow,
                 ),
                 const SizedBox(height: 10),
                 for (final m in missions) ...[
@@ -269,14 +276,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       Expanded(
                         child: Text(
                           m.title,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                          style: ArenaTypography.cardTitle,
                         ),
                       ),
                       Text(
                         '+${m.xpReward} XP',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
+                        style: ArenaTypography.metricSmall.copyWith(
                           color: m.completed
                               ? ArenaColors.statusSuccess
                               : ArenaColors.statusGold,
@@ -303,21 +308,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               children: [
                 Text(
                   l10n.nextTask.toUpperCase(),
-                  style: const TextStyle(
-                    color: ArenaColors.accentSecondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: ArenaTypography.sectionEyebrow,
                 ),
                 const SizedBox(height: 8),
-                Text(
+                const Text(
                   'Variables, Data Types & Operators',
-                  style: Theme.of(context).textTheme.titleLarge,
+                  style: ArenaTypography.headingSecondary,
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  'Master var, final, const, num, and Sound Null Safety.',
-                  style: Theme.of(context).textTheme.bodyMedium,
+                const Text(
+                  'Understand var, final, const, num, and Sound Null Safety.',
+                  style: ArenaTypography.bodySecondary,
                 ),
                 const SizedBox(height: 16),
                 Wrap(
@@ -352,11 +353,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Deterministic Daily Chest',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
-                      Text('Fixed reward: +100 XP',
-                          style: TextStyle(
-                              fontSize: 12, color: ArenaColors.textMuted)),
+                      Text(BrandVoice.chestTitle,
+                          style: ArenaTypography.cardTitle),
+                      Text(BrandVoice.chestSubtitle,
+                          style: ArenaTypography.supporting),
                     ],
                   ),
                 ),
@@ -380,15 +380,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'The Dart Guardian (Boss Gate)',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                        BrandVoice.bossCardTitle,
+                        style: ArenaTypography.cardTitle,
                       ),
                       Text(
-                        '85% Pass • 20 Min Timer • +500 XP',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: ArenaColors.textMuted,
-                        ),
+                        BrandVoice.bossCardMeta,
+                        style: ArenaTypography.supporting,
                       ),
                     ],
                   ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/brand/brand_voice.dart';
 import '../../core/brand/flux_mascot.dart';
 import '../../core/motion/effects_tier.dart';
 import '../../core/motion/motion_primitives.dart';
@@ -42,14 +43,19 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const Text(
+                  BrandVoice.conceptBriefEyebrow,
+                  style: ArenaTypography.sectionEyebrow,
+                ),
+                const SizedBox(height: 6),
                 Text(
                   lesson.heading,
-                  style: Theme.of(context).textTheme.titleLarge,
+                  style: ArenaTypography.headingSecondary,
                 ),
                 const SizedBox(height: 10),
                 Text(
                   lesson.body,
-                  style: Theme.of(context).textTheme.bodyLarge,
+                  style: ArenaTypography.bodyPrimary,
                 ),
                 const SizedBox(height: 14),
                 Container(
@@ -77,12 +83,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   children: [
                     const Expanded(
                       child: Text(
-                        'INTERACTIVE CHECK • PREDICT THE OUTPUT',
-                        style: TextStyle(
-                          color: ArenaColors.accentSecondary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        BrandVoice.quickCheckEyebrow,
+                        style: ArenaTypography.sectionEyebrow,
                       ),
                     ),
                     FluxMascot(
@@ -98,7 +100,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                 const SizedBox(height: 8),
                 Text(
                   lesson.predictPrompt,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: ArenaTypography.cardTitle,
                 ),
                 const SizedBox(height: 8),
                 Container(
@@ -182,7 +184,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
               ),
               child: Text(
                 '${l10n.practiceArena} (+150 XP)',
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: ArenaTypography.button,
               ),
             ),
           ),

@@ -108,13 +108,10 @@ class ArenaProgressBar extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(label!, style: Theme.of(context).textTheme.bodyMedium),
+                  Text(label!, style: ArenaTypography.bodySecondary),
                   Text(
                     '${(clamped * 100).round()}%',
-                    style: const TextStyle(
-                      color: ArenaColors.textMain,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: ArenaTypography.metricSmall,
                   ),
                 ],
               ),

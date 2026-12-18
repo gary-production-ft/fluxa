@@ -111,7 +111,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'FLUTTER ARENA'**
+  /// **'Fluxa'**
   String get appTitle;
 
   /// No description provided for @tagline.
@@ -123,25 +123,25 @@ abstract class AppLocalizations {
   /// No description provided for @navDashboard.
   ///
   /// In en, this message translates to:
-  /// **'Dashboard'**
+  /// **'Today'**
   String get navDashboard;
 
   /// No description provided for @navRoadmap.
   ///
   /// In en, this message translates to:
-  /// **'Roadmap'**
+  /// **'Path'**
   String get navRoadmap;
 
   /// No description provided for @navPlayground.
   ///
   /// In en, this message translates to:
-  /// **'Playground'**
+  /// **'Lab'**
   String get navPlayground;
 
   /// No description provided for @navCompete.
   ///
   /// In en, this message translates to:
-  /// **'Compete'**
+  /// **'Ranks'**
   String get navCompete;
 
   /// No description provided for @navProfile.
@@ -159,25 +159,25 @@ abstract class AppLocalizations {
   /// No description provided for @signUp.
   ///
   /// In en, this message translates to:
-  /// **'Sign Up'**
+  /// **'Create Account'**
   String get signUp;
 
   /// No description provided for @enterArena.
   ///
   /// In en, this message translates to:
-  /// **'Enter Arena'**
+  /// **'Continue to Today'**
   String get enterArena;
 
   /// No description provided for @offlineBanner.
   ///
   /// In en, this message translates to:
-  /// **'Offline Mode — Attempts queued for sync'**
+  /// **'Offline mode — attempts are saved locally and sync automatically'**
   String get offlineBanner;
 
   /// No description provided for @syncNow.
   ///
   /// In en, this message translates to:
-  /// **'Sync Now'**
+  /// **'Sync Queue'**
   String get syncNow;
 
   /// No description provided for @streakDays.
@@ -195,49 +195,49 @@ abstract class AppLocalizations {
   /// No description provided for @nextTask.
   ///
   /// In en, this message translates to:
-  /// **'Next Recommended Task'**
+  /// **'Up Next in Your Track'**
   String get nextTask;
 
   /// No description provided for @startLesson.
   ///
   /// In en, this message translates to:
-  /// **'Start Lesson'**
+  /// **'Read Concept'**
   String get startLesson;
 
   /// No description provided for @practiceArena.
   ///
   /// In en, this message translates to:
-  /// **'Practice Arena'**
+  /// **'Start Practice'**
   String get practiceArena;
 
   /// No description provided for @bossBattle.
   ///
   /// In en, this message translates to:
-  /// **'Boss Battle'**
+  /// **'Challenge Guardian'**
   String get bossBattle;
 
   /// No description provided for @mistakeNotebook.
   ///
   /// In en, this message translates to:
-  /// **'Mistake Notebook'**
+  /// **'Review Mistakes'**
   String get mistakeNotebook;
 
   /// No description provided for @revisionMode.
   ///
   /// In en, this message translates to:
-  /// **'Revision Mode'**
+  /// **'Spaced Review'**
   String get revisionMode;
 
   /// No description provided for @language.
   ///
   /// In en, this message translates to:
-  /// **'Language'**
+  /// **'Display Language'**
   String get language;
 
   /// No description provided for @exportData.
   ///
   /// In en, this message translates to:
-  /// **'Export My Data (GDPR)'**
+  /// **'Download My Data (GDPR)'**
   String get exportData;
 
   /// No description provided for @deleteAccount.
@@ -249,31 +249,31 @@ abstract class AppLocalizations {
   /// No description provided for @checkAnswer.
   ///
   /// In en, this message translates to:
-  /// **'Check Answer'**
+  /// **'Verify Answer'**
   String get checkAnswer;
 
   /// No description provided for @nextQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Next Question'**
+  /// **'Continue'**
   String get nextQuestion;
 
   /// No description provided for @runCode.
   ///
   /// In en, this message translates to:
-  /// **'Run Dart Code'**
+  /// **'Run & Verify'**
   String get runCode;
 
   /// No description provided for @correctFeedback.
   ///
   /// In en, this message translates to:
-  /// **'Correct! +{xp} XP'**
+  /// **'Exact match · +{xp} XP'**
   String correctFeedback(int xp);
 
   /// No description provided for @incorrectFeedback.
   ///
   /// In en, this message translates to:
-  /// **'Saved to Mistake Notebook'**
+  /// **'Added to Review Queue'**
   String get incorrectFeedback;
 }
 
