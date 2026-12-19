@@ -10,6 +10,7 @@ final apiRepositoryProvider = Provider<ApiRepository>(
 );
 
 final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
+final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.dark);
 final isOfflineModeProvider = StateProvider<bool>((ref) => false);
 final queuedCountProvider = StateProvider<int>((ref) => 0);
 

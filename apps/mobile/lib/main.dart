@@ -16,11 +16,14 @@ class FlutterArenaApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeProvider);
+    final themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
-      title: 'FLUTTER ARENA',
+      title: 'Fluxa',
       debugShowCheckedModeBanner: false,
-      theme: buildArenaTheme(),
+      theme: buildPrismLightTheme(),
+      darkTheme: buildArenaTheme(),
+      themeMode: themeMode,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

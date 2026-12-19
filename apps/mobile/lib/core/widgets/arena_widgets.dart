@@ -65,13 +65,17 @@ class SolidSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: ArenaColors.bgSecondary,
+        color: isDark ? ArenaColors.bgSecondary : Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: borderColor ?? ArenaColors.textMuted.withValues(alpha: 0.2),
+          color: borderColor ??
+              (isDark
+                  ? ArenaColors.textMuted.withValues(alpha: 0.2)
+                  : const Color(0xFFCBD5E1)),
         ),
       ),
       child: child,

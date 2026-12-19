@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'prism_tokens.dart';
 
 class ArenaColors {
   static const bgMain = Color(0xFF080B16);
@@ -256,6 +257,94 @@ ThemeData buildArenaTheme() {
           color: ArenaColors.accentSecondary,
           width: 2,
         ),
+      ),
+    ),
+  );
+}
+
+ThemeData buildPrismLightTheme() {
+  const p = PrismPalette.light;
+  return ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.light,
+    fontFamily: ArenaTypography.uiFont,
+    scaffoldBackgroundColor: p.bgBase,
+    colorScheme: ColorScheme.light(
+      surface: p.bgRaised,
+      primary: p.accentPrimary,
+      secondary: p.accentSecondary,
+      error: p.statusError,
+      onPrimary: Colors.white,
+      onSurface: p.textPrimary,
+    ),
+    appBarTheme: AppBarTheme(
+      backgroundColor: p.bgBase,
+      foregroundColor: p.textPrimary,
+      elevation: 0,
+      centerTitle: false,
+      titleTextStyle: ArenaTypography.headingPrimary.copyWith(
+        fontSize: 20,
+        color: p.textPrimary,
+      ),
+    ),
+    textTheme: TextTheme(
+      displaySmall: ArenaTypography.displayHero.copyWith(color: p.textPrimary),
+      headlineMedium:
+          ArenaTypography.headingPrimary.copyWith(color: p.textPrimary),
+      titleLarge:
+          ArenaTypography.headingSecondary.copyWith(color: p.textPrimary),
+      titleMedium: ArenaTypography.cardTitle.copyWith(color: p.textPrimary),
+      bodyLarge: ArenaTypography.bodyPrimary.copyWith(color: p.textPrimary),
+      bodyMedium: ArenaTypography.bodySecondary.copyWith(color: p.textSecondary),
+      bodySmall: ArenaTypography.supporting.copyWith(color: p.textSecondary),
+      labelLarge: ArenaTypography.button.copyWith(color: Colors.white),
+      labelSmall: ArenaTypography.labelMeta.copyWith(color: p.textSecondary),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: p.bgRaised,
+      indicatorColor: p.accentPrimary.withValues(alpha: 0.14),
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
+        return TextStyle(
+          fontFamily: ArenaTypography.uiFont,
+          fontSize: 11.5,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          color: selected ? p.accentPrimary : p.textSecondary,
+        );
+      }),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        backgroundColor: p.accentPrimary,
+        foregroundColor: Colors.white,
+        textStyle: ArenaTypography.button,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        foregroundColor: p.accentPrimary,
+        side: BorderSide(color: p.accentPrimary.withValues(alpha: 0.45)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: p.bgRaised,
+      labelStyle: ArenaTypography.bodySecondary.copyWith(color: p.textSecondary),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: p.specularEdge),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: p.specularEdge),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: p.accentPrimary, width: 2),
       ),
     ),
   );

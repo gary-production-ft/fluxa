@@ -39,3 +39,5 @@ flutter:
     - family: JetBrainsMono
       fonts:
         - asset: assets/fonts/JetBrainsMono.ttf
+  shaders:
+    - shaders/prism_aurora.frag
