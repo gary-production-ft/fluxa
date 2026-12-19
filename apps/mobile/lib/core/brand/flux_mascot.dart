@@ -15,6 +15,38 @@ enum FluxState {
   bossHype,
 }
 
+enum FluxEvolutionStage {
+  spark('Spark', 0),
+  sprout('Sprout', 20),
+  tactician('Tactician', 45),
+  prism('Prism', 70),
+  nova('Nova', 90);
+
+  final String label;
+  final int minMastery;
+  const FluxEvolutionStage(this.label, this.minMastery);
+
+  static FluxEvolutionStage fromMastery(int masteryPercent) {
+    if (masteryPercent >= 90) return FluxEvolutionStage.nova;
+    if (masteryPercent >= 70) return FluxEvolutionStage.prism;
+    if (masteryPercent >= 45) return FluxEvolutionStage.tactician;
+    if (masteryPercent >= 20) return FluxEvolutionStage.sprout;
+    return FluxEvolutionStage.spark;
+  }
+}
+
+enum FluxCosmetic {
+  none('Default', 0),
+  visor('Cyber Visor', 20),
+  scarf('Cyan Scarf', 40),
+  crown('Mastery Crown', 70),
+  halo('Prism Halo', 90);
+
+  final String label;
+  final int requiredMastery;
+  const FluxCosmetic(this.label, this.requiredMastery);
+}
+
 /// Fluxa rounded-hexagon + upward spark "F" vector logo.
 class FluxaLogo extends StatelessWidget {
   final double size;
@@ -100,12 +132,16 @@ class _FluxaLogoPainter extends CustomPainter {
 /// Original glowing sprite mascot "Flux" with 7 code-driven states + tap easter egg.
 class FluxMascot extends ConsumerStatefulWidget {
   final FluxState state;
+  final FluxEvolutionStage stage;
+  final FluxCosmetic cosmetic;
   final double size;
   final VoidCallback? onEasterEggTap;
 
   const FluxMascot({
     super.key,
     this.state = FluxState.idle,
+    this.stage = FluxEvolutionStage.spark,
+    this.cosmetic = FluxCosmetic.none,
     this.size = 76,
     this.onEasterEggTap,
   });
@@ -156,7 +192,12 @@ class _FluxMascotState extends ConsumerState<FluxMascot>
               offset: Offset(0, bob),
               child: CustomPaint(
                 size: Size.square(widget.size),
-                painter: _FluxPainter(state: widget.state, pulse: t),
+                painter: _FluxPainter(
+                  state: widget.state,
+                  stage: widget.stage,
+                  cosmetic: widget.cosmetic,
+                  pulse: t,
+                ),
               ),
             );
           },
@@ -168,9 +209,16 @@ class _FluxMascotState extends ConsumerState<FluxMascot>
 
 class _FluxPainter extends CustomPainter {
   final FluxState state;
+  final FluxEvolutionStage stage;
+  final FluxCosmetic cosmetic;
   final double pulse;
 
-  _FluxPainter({required this.state, required this.pulse});
+  _FluxPainter({
+    required this.state,
+    required this.stage,
+    required this.cosmetic,
+    required this.pulse,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -184,12 +232,25 @@ class _FluxPainter extends CustomPainter {
       _ => ArenaColors.accentPrimary,
     };
 
-    // Outer sprite aura
+    // Outer sprite aura (grows with evolution stage)
+    final stageBoost = stage.index * 0.018;
     canvas.drawCircle(
       c,
-      s * (0.36 + pulse * 0.03),
+      s * (0.36 + stageBoost + pulse * 0.03),
       Paint()..color = bodyColor.withValues(alpha: 0.22),
     );
+
+    if (stage.index >= FluxEvolutionStage.prism.index ||
+        cosmetic == FluxCosmetic.halo) {
+      canvas.drawCircle(
+        c,
+        s * 0.43,
+        Paint()
+          ..color = ArenaColors.accentSecondary.withValues(alpha: 0.45)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s * 0.025,
+      );
+    }
 
     // Core sprite body (teardrop / flame-spark silhouette)
     final body = Path()
@@ -250,9 +311,44 @@ class _FluxPainter extends CustomPainter {
         mouthPaint,
       );
     }
+
+    // Earned cosmetics
+    if (cosmetic == FluxCosmetic.visor) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+              center: Offset(c.dx, c.dy), width: s * 0.34, height: s * 0.11),
+          Radius.circular(s * 0.05),
+        ),
+        Paint()..color = ArenaColors.accentSecondary.withValues(alpha: 0.78),
+      );
+    } else if (cosmetic == FluxCosmetic.scarf) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+              center: Offset(c.dx, c.dy + s * 0.22),
+              width: s * 0.36,
+              height: s * 0.08),
+          Radius.circular(s * 0.04),
+        ),
+        Paint()..color = ArenaColors.accentSecondary,
+      );
+    } else if (cosmetic == FluxCosmetic.crown) {
+      final crown = Path()
+        ..moveTo(c.dx - s * 0.14, c.dy - s * 0.30)
+        ..lineTo(c.dx - s * 0.08, c.dy - s * 0.42)
+        ..lineTo(c.dx, c.dy - s * 0.33)
+        ..lineTo(c.dx + s * 0.08, c.dy - s * 0.42)
+        ..lineTo(c.dx + s * 0.14, c.dy - s * 0.30)
+        ..close();
+      canvas.drawPath(crown, Paint()..color = ArenaColors.statusGold);
+    }
   }
 
   @override
   bool shouldRepaint(covariant _FluxPainter old) =>
-      old.state != state || old.pulse != pulse;
+      old.state != state ||
+      old.stage != stage ||
+      old.cosmetic != cosmetic ||
+      old.pulse != pulse;
 }

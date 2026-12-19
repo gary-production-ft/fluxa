@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../core/motion/motion_primitives.dart';
+import '../core/motion/prism_living_background.dart';
 import '../core/theme/arena_theme.dart';
 import '../features/screens/auth_onboarding_screen.dart';
 import '../features/screens/boss_battle_screen.dart';
@@ -112,28 +113,30 @@ class _AdaptiveShell extends StatelessWidget {
           style: ArenaTypography.headingPrimary.copyWith(fontSize: 21),
         ),
       ),
-      body: SafeArea(
-        child: isWide
-            ? Row(
-                children: [
-                  NavigationRail(
-                    backgroundColor: ArenaColors.bgSecondary,
-                    selectedIndex: _selectedIndex,
-                    onDestinationSelected: (i) => context.go(_routes[i]),
-                    labelType: NavigationRailLabelType.all,
-                    destinations: destinations
-                        .map(
-                          (d) => NavigationRailDestination(
-                            icon: Icon(d.$1),
-                            label: Text(d.$2),
-                          ),
-                        )
-                        .toList(),
-                  ),
-                  Expanded(child: child),
-                ],
-              )
-            : child,
+      body: PrismLivingBackground(
+        child: SafeArea(
+          child: isWide
+              ? Row(
+                  children: [
+                    NavigationRail(
+                      backgroundColor: ArenaColors.bgSecondary,
+                      selectedIndex: _selectedIndex,
+                      onDestinationSelected: (i) => context.go(_routes[i]),
+                      labelType: NavigationRailLabelType.all,
+                      destinations: destinations
+                          .map(
+                            (d) => NavigationRailDestination(
+                              icon: Icon(d.$1),
+                              label: Text(d.$2),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    Expanded(child: child),
+                  ],
+                )
+              : child,
+        ),
       ),
       bottomNavigationBar: isWide
           ? null

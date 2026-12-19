@@ -7,6 +7,7 @@ import '../../core/motion/effects_tier.dart';
 import '../../core/motion/motion_primitives.dart';
 import '../../core/theme/arena_theme.dart';
 import '../../core/widgets/arena_widgets.dart';
+import '../../core/widgets/prism_signature_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../state/arena_providers.dart';
 
@@ -43,6 +44,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final l10n = AppLocalizations.of(context)!;
     final user = ref.watch(userProvider);
     final currentLocale = ref.watch(localeProvider);
+    final themeMode = ref.watch(themeModeProvider);
+    final cosmetic = ref.watch(fluxCosmeticProvider);
+    final stage = FluxEvolutionStage.fromMastery(user.masteryPercent);
     final effects = ref.watch(effectsProvider);
 
     return ListView(
@@ -55,7 +59,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             children: [
               Row(
                 children: [
-                  const FluxMascot(state: FluxState.idle, size: 52),
+                  FluxMascot(
+                    state: FluxState.idle,
+                    stage: stage,
+                    cosmetic: cosmetic,
+                    size: 56,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -111,31 +120,85 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Earned Badges', style: ArenaTypography.headingSecondary),
+              Text('Flux Evolution · ${stage.label}',
+                  style: ArenaTypography.headingSecondary),
+              const SizedBox(height: 4),
+              const Text(
+                'Flux evolves across 5 deterministic forms as your mastery grows.',
+                style: ArenaTypography.supporting,
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final s in FluxEvolutionStage.values)
+                    Chip(
+                      avatar: Icon(
+                        user.masteryPercent >= s.minMastery
+                            ? Icons.auto_awesome
+                            : Icons.lock_outline,
+                        size: 16,
+                      ),
+                      label: Text('${s.label} (${s.minMastery}%)'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const Text('Cosmetics Wardrobe',
+                  style: ArenaTypography.cardTitle),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final item in FluxCosmetic.values)
+                    ChoiceChip(
+                      label: Text(item.label),
+                      selected: cosmetic == item,
+                      onSelected: (_) =>
+                          ref.read(fluxCosmeticProvider.notifier).state = item,
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        const SolidSurface(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Skill Mastery Radar',
+                  style: ArenaTypography.headingSecondary),
+              SizedBox(height: 10),
+              Center(
+                child: SkillRadarChart(
+                  skills: {
+                    'Syntax': 0.85,
+                    'Control': 0.72,
+                    'Collections': 0.64,
+                    'Null Safety': 0.78,
+                    'Functions': 0.68,
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        SolidSurface(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Earned Badges', style: ArenaTypography.headingSecondary),
               const SizedBox(height: 10),
               ParallaxTilt(
                 child: ShineSweep(
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: ArenaColors.bgCode,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: ArenaColors.statusGold.withValues(alpha: 0.5),
-                      ),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.emoji_events, color: ArenaColors.statusGold),
-                        SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'First Step · Unlocked',
-                            style: ArenaTypography.cardTitle,
-                          ),
-                        ),
-                      ],
-                    ),
+                  child: const HolofoilBadge(
+                    title: 'First Step',
+                    rarity: 'Milestone Badge',
+                    icon: Icons.emoji_events,
                   ),
                 ),
               ),
@@ -150,6 +213,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const Text('Experience & Feedback',
                   style: ArenaTypography.headingSecondary),
               const SizedBox(height: 8),
+              DropdownButtonFormField<ThemeMode>(
+                initialValue: themeMode,
+                decoration: const InputDecoration(labelText: 'Appearance Theme'),
+                items: const [
+                  DropdownMenuItem(
+                      value: ThemeMode.dark, child: Text('Prism Dark')),
+                  DropdownMenuItem(
+                      value: ThemeMode.light, child: Text('Prism Light')),
+                  DropdownMenuItem(
+                      value: ThemeMode.system, child: Text('System Default')),
+                ],
+                onChanged: (m) {
+                  if (m != null) {
+                    ref.read(themeModeProvider.notifier).state = m;
+                  }
+                },
+              ),
+              const SizedBox(height: 10),
               DropdownButtonFormField<EffectsTier>(
                 initialValue: effects.tier,
                 decoration: const InputDecoration(labelText: 'Effects Tier'),

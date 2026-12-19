@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/brand/flux_mascot.dart';
 import '../../core/config/app_flavor.dart';
 import '../../core/network/api_repository.dart';
 
@@ -11,6 +12,8 @@ final apiRepositoryProvider = Provider<ApiRepository>(
 
 final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
 final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.dark);
+final fluxCosmeticProvider =
+    StateProvider<FluxCosmetic>((ref) => FluxCosmetic.none);
 final isOfflineModeProvider = StateProvider<bool>((ref) => false);
 final queuedCountProvider = StateProvider<int>((ref) => 0);
 

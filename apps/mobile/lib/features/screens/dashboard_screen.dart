@@ -7,6 +7,7 @@ import '../../core/motion/effects_tier.dart';
 import '../../core/motion/motion_primitives.dart';
 import '../../core/theme/arena_theme.dart';
 import '../../core/widgets/arena_widgets.dart';
+import '../../core/widgets/prism_signature_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../state/arena_providers.dart';
 
@@ -84,9 +85,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final user = ref.watch(userProvider);
+    final cosmetic = ref.watch(fluxCosmeticProvider);
+    final stage = FluxEvolutionStage.fromMastery(user.masteryPercent);
     final missions = ref.watch(missionsProvider);
     final queued = ref.watch(queuedCountProvider);
     final xpRatio = user.xp / user.xpToNextLevel;
+    final minsLeft = ((user.xpToNextLevel - user.xp) / 140).ceil().clamp(1, 12);
     const weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
     return RefreshIndicator(
@@ -136,6 +140,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   children: [
                     FluxMascot(
                       state: _restDay ? FluxState.sleepy : FluxState.idle,
+                      stage: stage,
+                      cosmetic: cosmetic,
                       size: 58,
                       onEasterEggTap: _showFluxTip,
                     ),
@@ -153,9 +159,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             user.name,
                             style: ArenaTypography.headingPrimary,
                           ),
+                          Text(
+                            'Flux Form: ${stage.label} · ~$minsLeft min to Level ${user.level + 1}',
+                            style: ArenaTypography.labelMeta,
+                          ),
                         ],
                       ),
                     ),
+                    const DailyGoalRing(minutesDone: 7, goalMinutes: 10),
+                    const SizedBox(width: 4),
                     IconButton(
                       tooltip: 'Toggle rest day',
                       onPressed: () => setState(() => _restDay = !_restDay),
