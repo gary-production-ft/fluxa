@@ -43,3 +43,19 @@
 ## ADR-011: Separate Admin Flutter Web Entrypoint & 5-Role RBAC
 - **Decision:** Build the admin dashboard at `apps/mobile/lib/admin/main_admin.dart` with its own web build target, mandatory TOTP 2FA, 30-min idle timeout, and 5 RBAC roles (`super_admin`, `content_admin`, `moderator`, `support`, `analyst`).
 - **Rationale:** Keeps admin code completely out of student mobile binaries while enforcing strict least-privilege security and audit logging.
+
+## ADR-012: DTCG Design Tokens & Dual Dark/Light Prism Arena Themes
+- **Decision:** Store all colors (with OKLCH tonal ramps), typography, spacing, radii, and motion springs in `/packages/design_tokens/tokens.json` and compile to Dart (`prism_tokens.dart`) and CSS (`tokens.css`).
+- **Rationale:** Guarantees a single source of truth across Dark and Light themes and enables automated WCAG AA contrast testing on every text/surface pair.
+
+## ADR-013: Impeller Fragment Shader Background with Adaptive Fallback
+- **Decision:** Implement the living aurora/nebula background using a bundled GLSL `FragmentProgram` (`shaders/prism_aurora.frag`) pre-warmed at startup, falling back to a static gradient on Lite/Reduced Motion.
+- **Rationale:** Delivers flagship visual depth at 60 fps on Impeller without runtime asset downloads or battery drain on low-end devices.
+
+## ADR-014: Interactive Constellation Map & 5-Stage Flux Evolution
+- **Decision:** Render the 15-level curriculum as a zoomable/pannable `InteractiveViewer` star-map (`ConstellationMap`) and evolve `FluxMascot` deterministically across 5 mastery stages with unlockable cosmetics.
+- **Rationale:** Replaces generic vertical lists with memorable spatial progression and long-term mastery collection goals without loot boxes.
+
+## ADR-015: Component Gallery & Automated Golden/Contrast Gates
+- **Decision:** Maintain a standalone component gallery (`lib/gallery/main_gallery.dart`) and enforce automated WCAG AA contrast tests, engagement-ethics lint tests, and widget golden tests in CI.
+- **Rationale:** Catches visual regressions, contrast failures, and dark-pattern copy before any screen ships.
