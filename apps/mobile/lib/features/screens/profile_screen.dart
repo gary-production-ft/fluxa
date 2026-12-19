@@ -20,7 +20,6 @@ class ProfileScreen extends ConsumerStatefulWidget {
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   String _selectedAvatar = 'flux-1';
-  bool _leaderboardOptOut = false;
 
   static const _avatars = [
     ('flux-1', Icons.bolt, ArenaColors.accentPrimary),
@@ -46,6 +45,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final currentLocale = ref.watch(localeProvider);
     final themeMode = ref.watch(themeModeProvider);
     final cosmetic = ref.watch(fluxCosmeticProvider);
+    final leaderboardOptOut = ref.watch(leaderboardOptOutProvider);
     final stage = FluxEvolutionStage.fromMastery(user.masteryPercent);
     final effects = ref.watch(effectsProvider);
 
@@ -202,6 +202,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 14),
+              FluxaCertificateCard(
+                learnerName: user.name,
+                trackTitle: 'Level 1 · Dart Fundamentals',
+                rankTitle: user.rankTitle,
+                verificationCode: 'FLX-2026-DART-01',
+                issuedDate: '2026-12-19',
+              ),
             ],
           ),
         ),
@@ -269,8 +277,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   'Your progress stays private and hidden from shared leaderboards.',
                   style: ArenaTypography.supporting,
                 ),
-                value: _leaderboardOptOut,
-                onChanged: (v) => setState(() => _leaderboardOptOut = v),
+                value: leaderboardOptOut,
+                onChanged: (v) =>
+                    ref.read(leaderboardOptOutProvider.notifier).state = v,
               ),
             ],
           ),

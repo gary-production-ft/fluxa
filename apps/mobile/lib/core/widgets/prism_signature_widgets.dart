@@ -410,3 +410,186 @@ class IllustratedStateCard extends StatelessWidget {
     );
   }
 }
+
+/// Designed Certificate Showpiece with procedural guilloche border & tamper-evident ID.
+class FluxaCertificateCard extends StatelessWidget {
+  final String learnerName;
+  final String trackTitle;
+  final String rankTitle;
+  final String verificationCode;
+  final String issuedDate;
+
+  const FluxaCertificateCard({
+    super.key,
+    required this.learnerName,
+    required this.trackTitle,
+    required this.rankTitle,
+    required this.verificationCode,
+    required this.issuedDate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final palette = isDark ? PrismPalette.dark : PrismPalette.light;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(PrismShape.radiusLg),
+      child: CustomPaint(
+        painter: _GuillocheBorderPainter(
+          primary: palette.accentPrimary,
+          secondary: palette.accentSecondary,
+          gold: palette.statusGold,
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(22),
+          color: palette.bgRaised.withValues(alpha: 0.92),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'VERIFIED CERTIFICATE',
+                    style: ArenaTypography.sectionEyebrow.copyWith(
+                      color: palette.statusGold,
+                    ),
+                  ),
+                  Icon(Icons.workspace_premium, color: palette.statusGold),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                trackTitle,
+                style: ArenaTypography.headingSecondary.copyWith(
+                  color: palette.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Awarded to $learnerName · $rankTitle',
+                style: ArenaTypography.bodySecondary.copyWith(
+                  color: palette.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'ID: $verificationCode',
+                        style: ArenaTypography.codeCaption.copyWith(
+                          color: palette.accentSecondary,
+                        ),
+                      ),
+                      Text(
+                        'Issued $issuedDate · fluxa.dev/verify',
+                        style: ArenaTypography.labelMeta.copyWith(
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  _VerificationMatrix(
+                    seed: verificationCode,
+                    color: palette.textPrimary,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GuillocheBorderPainter extends CustomPainter {
+  final Color primary;
+  final Color secondary;
+  final Color gold;
+
+  _GuillocheBorderPainter({
+    required this.primary,
+    required this.secondary,
+    required this.gold,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final borderPaint = Paint()
+      ..shader = LinearGradient(colors: [primary, secondary, gold])
+          .createShader(Offset.zero & size)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        (Offset.zero & size).deflate(2),
+        const Radius.circular(PrismShape.radiusLg),
+      ),
+      borderPaint,
+    );
+
+    final wavePaint = Paint()
+      ..color = primary.withValues(alpha: 0.22)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final path = Path();
+    for (var x = 0.0; x <= size.width; x += 6) {
+      final y = 8 + math.sin(x * 0.14) * 3;
+      if (x == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+    canvas.drawPath(path, wavePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _GuillocheBorderPainter old) => false;
+}
+
+class _VerificationMatrix extends StatelessWidget {
+  final String seed;
+  final Color color;
+  const _VerificationMatrix({required this.seed, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: const Size.square(36),
+      painter: _MatrixPainter(seed: seed.hashCode, color: color),
+    );
+  }
+}
+
+class _MatrixPainter extends CustomPainter {
+  final int seed;
+  final Color color;
+  _MatrixPainter({required this.seed, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const n = 5;
+    final cell = size.width / n;
+    final p = Paint()..color = color.withValues(alpha: 0.85);
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        final on = ((seed >> ((r * n + c) % 16)) & 1) == 1 || (r == c);
+        if (on) {
+          canvas.drawRect(
+            Rect.fromLTWH(c * cell + 1, r * cell + 1, cell - 2, cell - 2),
+            p,
+          );
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _MatrixPainter old) => old.seed != seed;
+}

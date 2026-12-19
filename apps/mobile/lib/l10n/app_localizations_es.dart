@@ -9,7 +9,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'FLUTTER ARENA';
+  String get appTitle => 'Fluxa';
 
   @override
   String get tagline => 'Aprende. Programa. Compite.';

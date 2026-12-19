@@ -14,6 +14,7 @@ final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
 final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.dark);
 final fluxCosmeticProvider =
     StateProvider<FluxCosmetic>((ref) => FluxCosmetic.none);
+final leaderboardOptOutProvider = StateProvider<bool>((ref) => false);
 final isOfflineModeProvider = StateProvider<bool>((ref) => false);
 final queuedCountProvider = StateProvider<int>((ref) => 0);
 

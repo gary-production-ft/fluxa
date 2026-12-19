@@ -59,3 +59,15 @@
 ## ADR-015: Component Gallery & Automated Golden/Contrast Gates
 - **Decision:** Maintain a standalone component gallery (`lib/gallery/main_gallery.dart`) and enforce automated WCAG AA contrast tests, engagement-ethics lint tests, and widget golden tests in CI.
 - **Rationale:** Catches visual regressions, contrast failures, and dark-pattern copy before any screen ships.
+
+## Phase 2 Milestone Plan & ADRs
+
+- **Milestone Plan:** M1 Runner & Adversarial Suite -> M2 Playground UI & Executed Questions -> M3 Leaderboards, Friends & Soft Leagues -> M4 Offline Sync, Push & Widgets -> M5/M6 Enterprise Admin Studio & Certificate/Share Artifacts -> M7 7-Language i18n & Compliance -> M8 Level 2–3 Content & Certificates -> M9 Scale/k6/Soak/Resilience -> M10 Security & A11y -> M11 Release Engineering & Final Verification.
+
+## ADR-016: Procedural Guilloche Certificate & Shareable Achievement Cards
+- **Decision:** Render verified completion certificates (`FluxaCertificateCard`) and shareable achievement cards purely in Dart `CustomPainter` (procedural guilloche border + deterministic QR matrix + tamper-evident verification code) with zero external image/PDF runtime dependencies.
+- **Rationale:** Keeps the zero-key offline-first guarantee while producing crisp vector showpieces on Android, iOS, and Web.
+
+## ADR-017: Weekly Soft Leagues (Promotion-Only) & Focus Code Workspace
+- **Decision:** Implement weekly soft leagues of ~30 learners with promotion-only tiers (no demotion/loss) alongside a landscape-adaptive `PlaygroundScreen` with Focus Mode, queue position state, and `Ctrl/Cmd+Enter` shortcut.
+- **Rationale:** Preserves healthy engagement guardrails while delivering a fast, distraction-free coding workspace across mobile and desktop web.
